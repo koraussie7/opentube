@@ -62,6 +62,26 @@ test('극장/자막/자동재생/PiP 토글', () => {
   assert.equal(p.togglePip(), true);
 });
 
+test('load: src 가 생기면 unavailable → idle, 없으면 다시 unavailable', () => {
+  const p = createPlayer({ duration: 10, src: null });
+  assert.equal(p.state.play, 'unavailable');
+  p.load({ src: '/media/v1/index.m3u8', duration: 42 });
+  assert.equal(p.state.play, 'idle');
+  assert.equal(p.state.duration, 42);
+  assert.equal(p.state.note, null);
+  p.load({ src: null });
+  assert.equal(p.state.play, 'unavailable');
+  assert.equal(p.state.note, 'no_source');
+});
+
+test('load: 0/NaN duration 은 기존 값을 덮어쓰지 않는다', () => {
+  const p = createPlayer({ duration: 10, src: '/v.mp4' });
+  p.load({ src: '/v.mp4', duration: 0 });
+  assert.equal(p.state.duration, 10);
+  p.load({ src: '/v.mp4', duration: NaN });
+  assert.equal(p.state.duration, 10);
+});
+
 test('subscribe 는 즉시 1회 호출되고 이후 변경마다 호출된다', () => {
   const p = createPlayer({ duration: 10, src: '/v.mp4' });
   let calls = 0;

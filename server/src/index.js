@@ -11,6 +11,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { openDb, migrate, DB_PATH } from '../../scripts/migrate.js';
+import { videosRouter } from './routes/videos.js';
+import { MEDIA_ROOT } from './media.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -24,13 +26,18 @@ app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => {
   const applied = db.prepare('SELECT COUNT(*) AS n FROM _migrations').get().n;
+  const videos = db.prepare('SELECT COUNT(*) AS n FROM videos').get().n;
   res.json({
     ok: true,
     service: 'opentube',
-    db: { path: DB_PATH, migrations: applied },
+    db: { path: DB_PATH, migrations: applied, videos },
+    media: { root: MEDIA_ROOT },
     // 이 서비스는 Arweave 를 쓰지 않는다 — 필드를 만들어 두지 않는다.
   });
 });
+
+// T2: 업로드·HLS·매니페스트·원본 다운로드
+app.use(videosRouter(db));
 
 // T1 에서 채운다. 지금은 501 로 "없다"를 명시한다(빈 200 금지).
 app.get('/api/live', (_req, res) => {
@@ -43,7 +50,7 @@ if (existsSync(webDist)) {
   app.get('*', (_req, res) => res.sendFile(join(webDist, 'index.html')));
 } else {
   app.get('/', (_req, res) => {
-    res.type('text/plain').send('OpenTube API. UI 빌드 전입니다: cd apps/web && npm run build');
+    res.type('text/plain').send('OpenTube API. UI: cd apps/web && npm run build\nAPI: /api/health /api/videos');
   });
 }
 

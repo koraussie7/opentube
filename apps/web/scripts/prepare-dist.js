@@ -10,7 +10,7 @@
  *  - index.html, style.css, manifest.webmanifest, src/*.js 를 dist/ 로 복사
  *  - index.html 의 `/src/x.js` 경로를 `/x.js` 로 평탄화(import 상대경로 유지)
  */
-import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +28,10 @@ writeFileSync(join(dist, 'index.html'), html);
 
 for (const f of ['style.css', 'manifest.webmanifest']) {
   cpSync(join(root, f), join(dist, f));
+}
+// vendor: hls.js (브라우저 네이티브 HLS 가 없을 때). 라이선스 파일도 함께 배포한다.
+if (existsSync(join(root, 'vendor'))) {
+  cpSync(join(root, 'vendor'), join(dist, 'vendor'), { recursive: true });
 }
 cpSync(join(root, 'src'), dist, { recursive: true });
 

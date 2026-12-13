@@ -1,0 +1,8 @@
+hls.js
+Copyright (c) 2017-present, Video Dev Ltd.
+Licensed under the Apache License, Version 2.0.
+https://github.com/video-dev/hls.js
+
+Vendored file: apps/web/vendor/hls.min.js (v1.7.5)
+Reason: OpenTube ships a build-free ESM UI; the player needs an HLS engine in
+browsers without native HLS (Chrome/Firefox). Bundling avoids a runtime CDN dependency.

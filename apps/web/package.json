@@ -3,9 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "OpenTube 시청 UI (무빌드 — 브라우저가 그대로 로드)",
+  "description": "OpenTube \uc2dc\uccad UI (\ubb34\ube4c\ub4dc \u2014 \ube0c\ub77c\uc6b0\uc800\uac00 \uadf8\ub300\ub85c \ub85c\ub4dc)",
   "scripts": {
-    "build": "node --check src/app.js && node --check src/player.js && node --check src/keymap.js && node --check src/format.js && node --check src/fixtures.js && node --check src/i18n.js && node scripts/prepare-dist.js",
+    "build": "node --check src/app.js && node --check src/player.js && node --check src/keymap.js && node --check src/format.js && node --check src/fixtures.js && node --check src/i18n.js && node --check src/api.js && node scripts/prepare-dist.js",
     "test": "node --test test/",
     "start": "node scripts/prepare-dist.js"
   }

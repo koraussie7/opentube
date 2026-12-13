@@ -106,6 +106,23 @@ export function createPlayer({ duration = 0, src = null } = {}) {
       return state.pip;
     },
 
+    /**
+     * 카탈로그 교체(실데이터 도착). src 가 생기면 `unavailable` 에서 벗어난다.
+     * src 가 없으면 **다시 unavailable 로 되돌린다**(가짜 재생 방지).
+     * @param {{src?:string|null, duration?:number}} next
+     */
+    load(next = {}) {
+      const src = next.src ?? null;
+      state.play = src ? 'idle' : 'unavailable';
+      state.note = src ? null : 'no_source';
+      if (typeof next.duration === 'number' && Number.isFinite(next.duration) && next.duration > 0) {
+        state.duration = next.duration;
+      }
+      state.time = 0;
+      emit();
+      return state.play;
+    },
+
     /** 시간 진행 시뮬레이션(테스트·데모). 실제 `<video>` 는 timeupdate 로 대체. */
     tick(sec) {
       if (state.play !== 'playing') return state.time;

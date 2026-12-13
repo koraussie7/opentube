@@ -37,10 +37,10 @@ test('migrate: applies and is idempotent', () => {
 });
 
 test('content_id: format and stability', () => {
-  // Node 내장 해시(blake2b512)로 알고리즘 주입 경로를 검증한다.
-  const a = hashBuffer(Buffer.from('hello'), { algo: 'blake2b512' });
-  const b = hashBuffer(Buffer.from('hello'), { algo: 'blake2b512' });
-  const c = hashBuffer(Buffer.from('hello!'), { algo: 'blake2b512' });
+  // T2 정정: blake3 는 Node 내장이 아니다 → sha256. 알고리즘은 추측이 아니라 상수로 고정.
+  const a = hashBuffer(Buffer.from('hello'));
+  const b = hashBuffer(Buffer.from('hello'));
+  const c = hashBuffer(Buffer.from('hello!'));
   assert.equal(a, b, 'same bytes → same id');
   assert.notEqual(a, c, 'different bytes → different id');
   assert.ok(a.startsWith(CONTENT_ID_PREFIX));
