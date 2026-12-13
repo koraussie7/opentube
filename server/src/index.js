@@ -7,7 +7,7 @@
  *  - Arweave 관련 엔드포인트·환경변수는 존재하지 않는다.
  */
 import express from 'express';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { openDb, migrate, DB_PATH } from '../../scripts/migrate.js';
@@ -46,7 +46,18 @@ app.get('/api/live', (_req, res) => {
 
 const webDist = join(root, 'apps', 'web', 'dist');
 if (existsSync(webDist)) {
-  app.use(express.static(webDist));
+  // ⚠ 무빌드 UI 는 파일명에 해시가 없다. 길게 캐시하면 배포 후에도 브라우저가
+  //   옛 app.js 를 계속 쓴다(실측: max-age=14400 로 4시간 고정).
+  //   → html/js/css/manifest 는 **매번 재검증**(no-cache + ETag).
+  //   → vendor(hls.min.js) 처럼 버전이 고정된 파일만 길게 캐시한다.
+  app.use(express.static(webDist, {
+    setHeaders(res, filePath) {
+      const longLived = filePath.includes(`${sep}vendor${sep}`) || filePath.includes(`${sep}posters${sep}`);
+      res.setHeader('cache-control', longLived
+        ? 'public, max-age=31536000, immutable'
+        : 'no-cache');
+    },
+  }));
   app.get('*', (_req, res) => res.sendFile(join(webDist, 'index.html')));
 } else {
   app.get('/', (_req, res) => {

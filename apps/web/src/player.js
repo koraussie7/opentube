@@ -123,6 +123,15 @@ export function createPlayer({ duration = 0, src = null } = {}) {
       return state.play;
     },
 
+    /** 실제 미디어에서 읽은 duration 을 반영한다(재생 상태는 건드리지 않는다). */
+    setDuration(d) {
+      if (typeof d !== 'number' || !Number.isFinite(d) || d <= 0) return state.duration;
+      state.duration = d;
+      if (state.time > d) state.time = d;
+      emit();
+      return state.duration;
+    },
+
     /** 시간 진행 시뮬레이션(테스트·데모). 실제 `<video>` 는 timeupdate 로 대체. */
     tick(sec) {
       if (state.play !== 'playing') return state.time;

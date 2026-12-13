@@ -39,9 +39,16 @@ export function mount(root = document) {
   apply(root, locale);
 
   let video = findInCatalog(currentId()) || FIXTURE_VIDEOS[0];
-  const player = createPlayer({ duration: video.durationSec ?? 0, src: video.src });
+  // ⚠ 초기 duration 은 **0** 으로 둔다.
+  //   Mock fixture 의 길이(742초)를 넣으면 서버 응답 전·loadedmetadata 전에
+  //   "0:00 / 12:22" 처럼 거짓 길이가 표시된다(실측 버그). 실제 값은 미디어에서 읽는다.
+  const player = createPlayer({ duration: 0, src: video.src });
+  // Mock 모드에서만 fixture 길이를 표시한다. 실데이터 모드에서는 미디어가 알려줄 때까지 0.
+  let showFixtureDuration = false;
 
   const videoEl = $('#video');
+  // duration 은 **한 번만** 확정한다(timeupdate 마다 갱신하면 길이가 튄다).
+  let durationFixed = false;
 
   // ── HLS 부착 ─────────────────────────────────────────────────────────
   let hls = null;
@@ -67,6 +74,34 @@ export function mount(root = document) {
     } catch (e) {
       return { ok: false, reason: `hls_missing: ${e?.message ?? e}` };
     }
+  }
+
+  /** loadedmetadata 까지 기다려 실제 duration 을 얻는다. 실패해도 막지 않는다. */
+  function waitMetadata(el, ms = 8000) {
+    if (el.readyState >= 1 && Number.isFinite(el.duration) && el.duration > 0) {
+      return Promise.resolve(el.duration);
+    }
+    return new Promise((resolve) => {
+      const done = (v) => { cleanup(); resolve(v); };
+      // HLS 는 loadedmetadata 뒤에도 duration 이 잠시 NaN/Infinity 일 수 있다.
+      // durationchange 를 반드시 함께 듣는다(그렇지 않으면 0 으로 조기 확정).
+      const tryMeta = () => {
+        if (Number.isFinite(el.duration) && el.duration > 0) done(el.duration);
+      };
+      const onErr = () => done(0);
+      const timer = setTimeout(() => done(0), ms);
+      function cleanup() {
+        clearTimeout(timer);
+        el.removeEventListener('loadedmetadata', tryMeta);
+        el.removeEventListener('durationchange', tryMeta);
+        el.removeEventListener('canplay', tryMeta);
+        el.removeEventListener('error', onErr);
+      }
+      el.addEventListener('loadedmetadata', tryMeta);
+      el.addEventListener('durationchange', tryMeta);
+      el.addEventListener('canplay', tryMeta);
+      el.addEventListener('error', onErr, { once: true });
+    });
   }
 
   // ── 정적 텍스트 ──────────────────────────────────────────────────────
@@ -139,7 +174,8 @@ export function mount(root = document) {
     $('#play-toggle').setAttribute('aria-pressed', String(s.play === 'playing'));
     $('#play-toggle').textContent = s.play === 'playing' ? '❚❚' : '▶';
 
-    $('#time').textContent = `${formatTime(s.time)} / ${formatTime(s.duration)}`;
+    const shownDuration = s.duration > 0 ? s.duration : (showFixtureDuration ? (video.durationSec ?? 0) : 0);
+    $('#time').textContent = `${formatTime(s.time)} / ${formatTime(shownDuration)}`;
     const pct = s.duration ? (s.time / s.duration) * 100 : 0;
     $('#progress-fill').style.width = `${Math.min(100, pct)}%`;
 
@@ -175,12 +211,19 @@ export function mount(root = document) {
   player.subscribe(render);
 
   // ── 실제 <video> 이벤트 → 상태 ───────────────────────────────────────
+  // ⚠ 시간 진행은 실제 미디어를 따른다. duration 갱신은 fixDuration 만 담당.
+  const fixDuration = () => {
+    if (durationFixed) return;
+    const d = Number(videoEl.duration);
+    if (!Number.isFinite(d) || d <= 0) return;
+    durationFixed = true;
+    player.setDuration(d);
+  };
+  videoEl.addEventListener('loadedmetadata', fixDuration);
+  videoEl.addEventListener('durationchange', fixDuration);
   videoEl.addEventListener('timeupdate', () => {
     if (!videoEl.paused) player.seekTo(videoEl.currentTime);
-    const d = Number(videoEl.duration);
-    if (Number.isFinite(d) && d > 0 && Math.abs(d - player.state.duration) > 0.5) {
-      player.load({ src: video.src, duration: d });
-    }
+    fixDuration();
   });
   videoEl.addEventListener('ended', () => {
     if (player.state.autoplay) {
@@ -241,6 +284,8 @@ export function mount(root = document) {
   });
 
   // ── 초기 페인트 ──────────────────────────────────────────────────────
+  // Mock(src 없음)만 fixture 길이 표시. 실데이터는 미디어가 알려줄 때까지 0.
+  showFixtureDuration = !video.src;
   paintMeta();
   paintChapters();
   paintUpNext();
@@ -253,6 +298,9 @@ export function mount(root = document) {
     if (!res.ok) {
       sourceBadge.textContent = `오프라인(Mock) — ${res.error}`;
       sourceBadge.dataset.state = 'offline';
+      // Mock 모드에서는 fixture 길이를 표시한다(가짜 재생은 여전히 없음: src=null).
+      showFixtureDuration = true;
+      player.load({ src: null, duration: video.durationSec ?? 0 });
       return;
     }
     if (res.videos.length === 0) {
@@ -263,6 +311,7 @@ export function mount(root = document) {
     }
     catalog.videos = res.videos.map(toUiVideo);
     catalog.source = 'api';
+    showFixtureDuration = false;  // 실데이터: Mock 길이 표시 금지
     sourceBadge.textContent = `서버 ${catalog.videos.length}편`;
     sourceBadge.dataset.state = 'live';
 
@@ -272,7 +321,20 @@ export function mount(root = document) {
 
     const attached = await attachSource(video.src);
     if (attached.ok) {
-      player.load({ src: video.src, duration: video.durationSec ?? 0 });
+      // ⚠ duration 은 서버값(null 가능)이 아니라 **실제 미디어**에서 읽는다.
+      //   서버 durationSec 은 아직 null 이고, Mock 잔여값(742초)이 남아 있으면
+      //   UI 가 '12:22' 처럼 거짓 길이를 표시한다(실측 버그).
+      // ⚠ 폴백 금지: 실측 duration 이 없으면 **0 으로 두고** 미디어 이벤트로 채운다.
+      //   `|| video.durationSec` 폴백이 Mock 길이(742초)를 넣어 "12:22" 를 표시했다(실측 버그).
+      const realDuration = await waitMetadata(videoEl);
+      durationFixed = realDuration > 0;
+      player.load({ src: video.src, duration: realDuration || 0 });
+      // ⚠ 자동재생이 차단되면 timeupdate 가 오지 않는다(paused=true).
+      //   그 경우에도 길이는 확정되어야 하므로 metadata/canplay 에 직접 걸어둔다.
+      if (!durationFixed) {
+        videoEl.addEventListener('loadedmetadata', fixDuration, { once: true });
+        videoEl.addEventListener('canplay', fixDuration, { once: true });
+      }
       $('#poster').hidden = true;
     } else {
       player.load({ src: null });

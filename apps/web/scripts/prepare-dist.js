@@ -10,7 +10,8 @@
  *  - index.html, style.css, manifest.webmanifest, src/*.js 를 dist/ 로 복사
  *  - index.html 의 `/src/x.js` 경로를 `/x.js` 로 평탄화(import 상대경로 유지)
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,10 +22,28 @@ const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
-// index.html — src 경로 평탄화
+// ── 빌드 해시 (캐시 무효화) ──────────────────────────────────────────────
+// Cloudflare 는 오리진이 no-cache 여도 기본 규칙으로 max-age 를 붙여 캐시한다.
+// 파일명을 바꾸지 않고 **쿼리 버전**을 붙이면 CF 캐시 키가 달라져 즉시 반영된다.
+const srcFiles = readdirSync(join(root, 'src')).filter((f) => f.endsWith('.js'));
+const buildHash = createHash('sha256')
+  .update(srcFiles.sort().map((f) => f + readFileSync(join(root, 'src', f), 'utf8')).join('\n'))
+  .digest('hex')
+  .slice(0, 10);
+
+// index.html — src 경로 평탄화 + 버전 쿼리
 const html = readFileSync(join(root, 'index.html'), 'utf8')
-  .replace(/\/src\/([a-z0-9-]+\.js)/g, '/$1');
+  .replace(/\/src\/([a-z0-9-]+\.js)/g, '/$1')
+  .replace(/src="\/(app\.js)"/g, `src="/$1?v=${buildHash}"`);
 writeFileSync(join(dist, 'index.html'), html);
+
+// ESM 내부 import 에도 같은 버전을 붙인다(모듈 그래프 전체가 새 객체가 되도록).
+for (const f of srcFiles) {
+  const file = join(root, 'src', f);
+  const out = readFileSync(file, 'utf8')
+    .replace(/from '\.\/([a-z0-9-]+\.js)'/g, `from './$1?v=${buildHash}'`);
+  writeFileSync(join(dist, f), out);
+}
 
 for (const f of ['style.css', 'manifest.webmanifest']) {
   cpSync(join(root, f), join(dist, f));
@@ -33,6 +52,6 @@ for (const f of ['style.css', 'manifest.webmanifest']) {
 if (existsSync(join(root, 'vendor'))) {
   cpSync(join(root, 'vendor'), join(dist, 'vendor'), { recursive: true });
 }
-cpSync(join(root, 'src'), dist, { recursive: true });
+// src 는 위에서 개별 복사(버전 쿼리 주입)했다.
 
-console.log(`dist: ${dist}`);
+console.log(`dist: ${dist} (build ${buildHash})`);
