@@ -1,0 +1,19 @@
+{
+  "name": "opentube",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "\ud0c8\uc911\uc559 \uc9c0\ud5a5 \ube44\ub514\uc624 \ud50c\ub7ab\ud3fc (OpenLive \uc640 \ubcc4\uac1c)",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "node --watch server/src/index.js",
+    "start": "node server/src/index.js",
+    "test": "node --test server/test/",
+    "db:migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

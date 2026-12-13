@@ -1,0 +1,55 @@
+/**
+ * server/src/index.js — OpenTube API 서버 (T0 골격).
+ *
+ * 이 파일이 지키는 것
+ *  - 정적 UI 는 apps/web/dist 가 있으면 서빙, 없으면 안내만(빌드 없이도 부팅).
+ *  - `/api/health` 는 DB 마이그레이션 상태를 그대로 보고한다(조용한 실패 금지).
+ *  - Arweave 관련 엔드포인트·환경변수는 존재하지 않는다.
+ */
+import express from 'express';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import { openDb, migrate, DB_PATH } from '../../scripts/migrate.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..', '..');
+const PORT = Number(process.env.PORT || 8900);
+
+const db = openDb();
+migrate(db);
+
+export const app = express();
+app.use(express.json({ limit: '1mb' }));
+
+app.get('/api/health', (_req, res) => {
+  const applied = db.prepare('SELECT COUNT(*) AS n FROM _migrations').get().n;
+  res.json({
+    ok: true,
+    service: 'opentube',
+    db: { path: DB_PATH, migrations: applied },
+    // 이 서비스는 Arweave 를 쓰지 않는다 — 필드를 만들어 두지 않는다.
+  });
+});
+
+// T1 에서 채운다. 지금은 501 로 "없다"를 명시한다(빈 200 금지).
+app.get('/api/live', (_req, res) => {
+  res.status(501).json({ error: 'not_implemented', feature: 'live', plan: 'T1' });
+});
+
+const webDist = join(root, 'apps', 'web', 'dist');
+if (existsSync(webDist)) {
+  app.use(express.static(webDist));
+  app.get('*', (_req, res) => res.sendFile(join(webDist, 'index.html')));
+} else {
+  app.get('/', (_req, res) => {
+    res.type('text/plain').send('OpenTube API. UI 빌드 전입니다: cd apps/web && npm run build');
+  });
+}
+
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, '127.0.0.1', () => {
+    console.log(`opentube listening on http://127.0.0.1:${PORT}`);
+    console.log(`db: ${DB_PATH}`);
+  });
+}
