@@ -157,6 +157,28 @@ html, body {
 .chapter.active { border-left-color: var(--accent); background: rgba(225, 29, 72, 0.08); }
 .chapter-time { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 48px; }
 
+/* ── 로컬 LLM 패널 ───────────────────────────────────── */
+.models-panel { margin-top: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.models-host { display: grid; gap: 10px; }
+.mp-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.mp-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.mp-badge[data-state="ready"] { color: #4ade80; border-color: #14532d; background: rgba(22,101,52,.16); }
+.mp-badge[data-state="not-ready"] { color: #fbbf24; border-color: #78350f; background: rgba(120,53,15,.2); }
+.mp-usage { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.mp-installed { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.model-chip { font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: #e4e4e7; }
+.model-chip.active { border-color: var(--accent); color: #fff; background: rgba(225,29,72,.1); }
+.model-empty { font-size: 12px; color: var(--muted); }
+.mp-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mp-actions button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+.mp-actions button:disabled { background: #3f3f46; color: #a1a1aa; cursor: not-allowed; }
+.mp-progress-text { font-size: 12px; color: var(--muted); }
+.mp-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.mp-bar-fill { height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
+.mp-bar.indeterminate .mp-bar-fill { animation: mp-slide 1.2s ease-in-out infinite; }
+@keyframes mp-slide { 0% { margin-left: 0 } 50% { margin-left: 60% } 100% { margin-left: 0 } }
+.mp-error { color: #f87171; font-size: 12px; margin: 0; overflow-wrap: anywhere; }
+
 /* ── 라이브 패널 ─────────────────────────────────────── */
 .live-panel { margin-top: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
 .live-host { position: relative; min-height: 120px; }

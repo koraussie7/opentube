@@ -20,6 +20,7 @@ export const DICT = {
     'watch.pip': '작은 화면(PiP)',
     'watch.captions': '자막',
     'watch.live': '라이브',
+    'watch.models': '로컬 LLM',
     'empty.none': '표시할 영상이 없습니다.',
   },
   en: {
@@ -35,6 +36,7 @@ export const DICT = {
     'watch.pip': 'Picture in picture',
     'watch.captions': 'Captions',
     'watch.live': 'Live',
+    'watch.models': 'Local LLM',
     'empty.none': 'Nothing to show.',
   },
 };

@@ -18,6 +18,7 @@ import { FIXTURE_VIDEOS, FIXTURE_VTT, findVideo, upNext } from './fixtures.js';
 import { t, apply } from './i18n.js';
 import { fetchVideos, fetchManifest, toUiVideo } from './api.js';
 import { mountLive } from './live.js';
+import { mountModelsPanel } from './models-panel.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -344,7 +345,13 @@ export function mount(root = document) {
       badge.textContent = `재생 불가 (${attached.reason})`;
     }
 
-    // 라이브: `?live=<id>` 가 있을 때만 마운트한다.
+    // 로컬 LLM 패널: 항상 마운트(모델이 없으면 '미준비' 를 정직하게 표시).
+  mountModelsPanel($('#models-host')).catch((e) => {
+    const host = $('#models-host');
+    if (host) host.textContent = `모델 패널 실패: ${e?.message ?? e}`;
+  });
+
+  // 라이브: `?live=<id>` 가 있을 때만 마운트한다.
     const liveId = new URLSearchParams(location.search).get('live');
     const livePanel = $('#live-panel');
     if (liveId) {
