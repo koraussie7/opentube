@@ -1,0 +1,32 @@
+[Unit]
+Description=moq relay (OpenTube live, WebSocket fallback)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=moq
+WorkingDirectory=/opt/moq
+Environment=MOQ_AUTH_PUBLIC=
+Environment=MOQ_AUTH_PUBLIC_SUBSCRIBE=anon
+Environment=MOQ_AUTH_PUBLIC_PUBLISH=anon
+# UDP/443 은 charon 점유 → QUIC은 로컬 4499.
+# 클라이언트는 Cloudflare(TCP only)를 지나므로 **HTTP 리스너의 WebSocket 폴리필**을 쓴다.
+ExecStart=/opt/moq/bin/moq-relay \
+  --listen 127.0.0.1:4499 \
+  --listen-tls-generate localhost \
+  --web-http-listen 127.0.0.1:4443
+
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=moq-relay
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

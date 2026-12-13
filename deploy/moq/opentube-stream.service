@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenTube demo live publisher (ffmpeg -> moq import ts)
+After=moq-relay.service
+Wants=moq-relay.service
+
+[Service]
+Type=simple
+User=nobody
+ExecStart=/bin/bash -c 'ffmpeg -hide_banner -loglevel error -re -f lavfi -i testsrc2=size=640x360:rate=30 -f lavfi -i sine=frequency=440 -c:v libx264 -preset ultrafast -tune zerolatency -g 30 -b:v 800k -c:a aac -b:a 96k -muxrate 1200k -f mpegts - | /opt/moq/bin/moq --connect http://127.0.0.1:4443 --broadcast live/demo import ts'
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=opentube-stream
+
+[Install]
+WantedBy=multi-user.target

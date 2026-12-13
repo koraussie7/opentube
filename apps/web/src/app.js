@@ -17,6 +17,7 @@ import { formatTime, formatViews, formatDate, chapterAt } from './format.js';
 import { FIXTURE_VIDEOS, FIXTURE_VTT, findVideo, upNext } from './fixtures.js';
 import { t, apply } from './i18n.js';
 import { fetchVideos, fetchManifest, toUiVideo } from './api.js';
+import { mountLive } from './live.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -341,6 +342,15 @@ export function mount(root = document) {
       const badge = $('#status-badge');
       badge.hidden = false;
       badge.textContent = `재생 불가 (${attached.reason})`;
+    }
+
+    // 라이브: `?live=<id>` 가 있을 때만 마운트한다.
+    const liveId = new URLSearchParams(location.search).get('live');
+    const livePanel = $('#live-panel');
+    if (liveId) {
+      livePanel.hidden = false;
+      const r = await mountLive($('#live-host'), { id: liveId });
+      if (!r.ok) livePanel.dataset.state = 'error';
     }
 
     // 검증 패널: 매니페스트 해시를 보여준다(외부 대조 가능).

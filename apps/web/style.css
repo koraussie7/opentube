@@ -157,6 +157,15 @@ html, body {
 .chapter.active { border-left-color: var(--accent); background: rgba(225, 29, 72, 0.08); }
 .chapter-time { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 48px; }
 
+/* ── 라이브 패널 ─────────────────────────────────────── */
+.live-panel { margin-top: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.live-host { position: relative; min-height: 120px; }
+.live-host moq-watch { display: block; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 8px; overflow: hidden; }
+.live-host moq-watch canvas { width: 100%; height: 100%; display: block; }
+.live-status { display: grid; gap: 4px; padding: 10px 0; color: var(--muted); font-size: 13px; }
+.live-status strong { color: var(--fg); }
+.live-hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+
 /* ── 검증 패널 ───────────────────────────────────────── */
 .verify-panel { margin-top: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
 .verify-grid { display: grid; grid-template-columns: 100px 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
