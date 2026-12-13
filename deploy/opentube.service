@@ -1,0 +1,42 @@
+# OpenTube — systemd 유닛 (110 서버)
+#
+# 설치:
+#   sudo cp deploy/opentube.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now opentube
+#
+# 전제: /opt/opentube 에 배포(rsync), node 는 /usr/bin/node, ffmpeg 는 PATH 에 존재.
+# 8901 을 쓴다 — 8900 은 기존 python3 프로세스가 점유 중이기 때문(실측).
+
+[Unit]
+Description=OpenTube API (video platform)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opentube
+Group=opentube
+WorkingDirectory=/opt/opentube
+Environment=NODE_ENV=production
+Environment=PORT=8901
+Environment=OPENTUBE_DB=/var/lib/opentube/opentube.db
+Environment=OPENTUBE_MEDIA=/var/lib/opentube/media
+# ffmpeg 경로가 PATH 에 없으면 절대경로로 고정한다:
+# Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/node server/src/index.js
+Restart=on-failure
+RestartSec=3
+# 로그 폭주 방지
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=opentube
+
+# 보안 강화(경로 밖 쓰기 금지)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/opentube
+
+[Install]
+WantedBy=multi-user.target
