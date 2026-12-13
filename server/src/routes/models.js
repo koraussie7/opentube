@@ -88,5 +88,20 @@ export function modelsRouter({ fetcher = globalThis.fetch, env = process.env } =
     }
   });
 
+  /** POST /api/models/cancel/:job — 다운로드 취소(즉시 아님, 청크 경계). */
+  r.post('/api/models/cancel/:job', async (req, res) => {
+    const job = encodeURIComponent(req.params.job);
+    try {
+      const up = await call(fetcher, `${base}/api/models/cancel/${job}`, {
+        method: 'POST',
+        headers: { accept: 'application/json', ...authHeaders(env) },
+      });
+      const body = await up.json().catch(() => ({}));
+      res.status(up.status).json(body);
+    } catch (e) {
+      res.status(502).json({ error: 'openlive_unreachable', message: String(e?.message || e) });
+    }
+  });
+
   return r;
 }

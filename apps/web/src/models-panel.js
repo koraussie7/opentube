@@ -129,6 +129,7 @@ export async function mountModelsPanel(host, opts = {}) {
         <button type="button" id="mp-pull" ${canPull ? '' : 'disabled'}>
           ${state.pullable ? `${escapeHtml(state.pullable)} 다운로드` : '다운로드할 모델 없음'}
         </button>
+        <button type="button" id="mp-cancel" class="secondary" ${shouldPoll(state) ? '' : 'hidden'}>취소</button>
         <span id="mp-progress-text" class="mp-progress-text">${escapeHtml(pullNote || progressLabel(state))}</span>
       </div>
       <div class="mp-bar${indeterminate ? ' indeterminate' : ''}" role="progressbar"
@@ -141,6 +142,10 @@ export async function mountModelsPanel(host, opts = {}) {
     const btn = host.querySelector('#mp-pull');
     if (btn && canPull) {
       btn.addEventListener('click', () => startPull(state.pullable));
+    }
+    const cancelBtn = host.querySelector('#mp-cancel');
+    if (cancelBtn && shouldPoll(state)) {
+      cancelBtn.addEventListener('click', () => cancelPull());
     }
   };
 
@@ -191,6 +196,23 @@ export async function mountModelsPanel(host, opts = {}) {
     // 시작 직후 1회 즉시 조회 → 이후 폴링
     if (body.job) poll(body.job);
     else render();
+  };
+
+  /**
+   * 다운로드 취소.
+   * 서버 규칙: 청크 경계에서 멈춘다(즉시 아님). 그래서 응답의 `note` 를 화면에 남긴다.
+   */
+  const cancelPull = async () => {
+    if (!state.job) return;
+    const { ok, body, status } = await fetchJson(`/api/models/cancel/${encodeURIComponent(state.job)}`, { method: 'POST' });
+    if (!ok) {
+      state = { ...state, error: body.error || `취소 실패: HTTP ${status}` };
+      render();
+      return;
+    }
+    state = { ...state, lastStatus: body.note || state.lastStatus };
+    // 취소가 적용됐으면 폴링은 다음 응답에서 cancelled 를 보고 스스로 멈춘다.
+    render();
   };
 
   // 초기 로드
