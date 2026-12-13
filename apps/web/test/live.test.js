@@ -15,14 +15,19 @@ test('relayBase: /anon 을 덧붙이지 않는다 (경로 이중화 방지)', ()
   assert.ok(!relayBase({ protocol: 'https:', host: 'h' }).endsWith('/anon'));
 });
 
-test('broadcastName: room/broadcast 규칙', () => {
-  assert.equal(broadcastName('demo'), 'live/demo');
-  assert.equal(broadcastName(''), 'live/live');
-  assert.equal(broadcastName('  '), 'live/live');
-  // 이미 room 이 포함된 경우 그대로
-  assert.equal(broadcastName('room/alice'), 'room/alice');
+test('broadcastName: <room>/<broadcast>.hang 규칙', () => {
+  // ⚠ .hang 접미어가 없으면 @moq/watch 가 hang 카탈로그를 못 찾는다(실측).
+  assert.equal(broadcastName('demo'), 'live/demo.hang');
+  assert.equal(broadcastName(''), 'live/live.hang');
+  assert.equal(broadcastName('  '), 'live/live.hang');
+  assert.equal(broadcastName('room/alice'), 'room/alice.hang');
+});
+
+test('broadcastName: 이미 .hang 이면 중복으로 붙이지 않는다', () => {
+  assert.equal(broadcastName('demo.hang'), 'live/demo.hang');
+  assert.equal(broadcastName('room/alice.hang'), 'room/alice.hang');
 });
 
 test('broadcastName: 앞뒤 공백 제거', () => {
-  assert.equal(broadcastName('  abc  '), 'live/abc');
+  assert.equal(broadcastName('  abc  '), 'live/abc.hang');
 });

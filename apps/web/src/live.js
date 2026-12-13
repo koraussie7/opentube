@@ -22,11 +22,21 @@ export function relayBase(loc = globalThis.location) {
 
 /**
  * 방송 이름 → `<moq-watch name="">` 값.
- * moq 규칙: `<room>/<broadcast>[.<track>]`. 우리는 방송 1개 = `live/<id>`.
+ *
+ * ⚠ **`.hang` 접미어가 필수**다(실측).
+ *   - `@moq/watch` 는 `catalog-format` 을 **이름 접미어로 자동 판별**한다.
+ *   - `.hang` 이 없으면 raw 트랙(`moq import ts` 산출물)을 hang 카탈로그로 읽어
+ *     비디오 트랙을 찾지 못한다. 브라우저 로그: `announced: add=live/demo.hang`
+ *   - 이미 접미어가 있으면 붙이지 않는다.
+ *
+ * 규칙: `<room>/<broadcast>.hang`. 우리는 방송 1개 = `live/<id>`.
  */
+export const CATALOG_SUFFIX = '.hang';
+
 export function broadcastName(id) {
   const room = String(id || '').trim() || 'live';
-  return room.includes('/') ? room : `live/${room}`;
+  const path = room.includes('/') ? room : `live/${room}`;
+  return path.endsWith(CATALOG_SUFFIX) ? path : `${path}${CATALOG_SUFFIX}`;
 }
 
 /** `<moq-watch>` 엘리먼트를 1회 로드한다. 이미 등록됐으면 즉시 resolve. */

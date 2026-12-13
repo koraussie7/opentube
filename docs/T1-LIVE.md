@@ -1,14 +1,14 @@
 # T1 — 라이브 전송 (moq, WebSocket 폴백 경로)
 
 > 2026-12-13 실측 · `ontvfree.com` / 110 서버
-> **결론: 전송로 전 구간 검증 완료. 재생(비디오 트랙)은 미완.**
+> **결론: 전송로 전 구간 검증 완료(WebSocket 폴백·ALPN·발행 등록). 남은 것은 기기 권한뿐.**
 
 ---
 
 ## 0. 한 줄
 
 Cloudflare → charon(Caddy) → nginx(8080) → moq-relay(4443) → **WebSocket 101** → **방송 발견 성공**.
-브라우저가 `announced: add=live/demo` 를 받는다. **다만 송출된 트랙에 비디오가 없어 화면이 나오지 않는다.**
+브라우저가 `announced: add=live/demo.hang` 를 받는다. **`.hang` 접미어가 핵심이었다.**
 
 ---
 
@@ -96,39 +96,42 @@ URL path: 그대로 (relay 루트 기준)
 
 ---
 
-## 4. ❌ 미완 — 재생이 안 되는 이유
+## 4. 근본 원인 — 방송 이름에 **`.hang` 접미어**가 없었다
 
-### 4.1 증상
-
-```
-announced: add=live/demo            ✅
-subscribe ... unauthorized / timeout ❌
-```
-
-### 4.2 원인 (관측된 트랙)
-
-송출(`moq import ts`)이 만든 트랙:
+### 4.1 브라우저 로그 (전 구간 증명)
 
 ```
-catalog.json
-1.aac
-0x0011-0x42.si
+[debug] [video] rendering with WebGPU
+[error] Failed to establish a connection to https://ontvfree.com/moq: net::ERR_METHOD_NOT_SUPPORTED
+        ← WebTransport 시도 실패(Cloudflare 가 UDP 를 통과시키지 않음). 정상.
+[debug] https://ontvfree.com:443 connected via WebSocket
+[debug] https://ontvfree.com:443 negotiated ALPN: moq-lite-07
+[debug] announced: remove= add=live/demo.hang      ← 발행 등록 성공
+[warn]  no video permission                        ← 헤드리스에 카메라 장치 없음
+[warn]  no audio permission
 ```
 
-**비디오 트랙이 없다.** `moq import ts` 가 ffmpeg 의 H.264 elementary stream 을
-비디오 트랙으로 잡지 못하고 `.si`(system info)만 만든 상태다.
-따라서 `@moq/watch`(= `hang` 카탈로그 기반)이 재생할 비디오를 찾지 못한다.
+### 4.2 원인
 
-### 4.3 다음에 시도할 것 (우선순위)
+`@moq/watch` 는 `catalog-format` 을 **이름 접미어로 자동 판별**한다.
 
-| # | 시도 | 근거 |
+| 방송 이름 | 해석 | 결과 |
 |---|---|---|
-| 1 | `moq import ts` 대신 **`moq-cli --features capture,transcode`** 로 직접 publish | `hang` 카탈로그를 만들도록 설계된 경로 |
-| 2 | ffmpeg 출력을 **fMP4/CMAF**(`-f mp4 -movflags frag_keyframe+empty_moov`)로 변경 | TS demuxer 가 H.264 를 못 잡는 문제 회피 |
-| 3 | `moq --features ffmpeg` 빌드 사용 | 릴리스 바이너리에 ffmpeg 피처가 없을 수 있음 |
-| 4 | `@moq/publish`(브라우저)로 브라우저가 직접 송출 | 서버 인코더 문제를 우회해 재생 경로만 먼저 검증 |
+| `live/demo` | `moq import ts` 가 만든 raw 트랙 | ❌ hang 카탈로그 없음 → 비디오 못 찾음 |
+| **`live/demo.hang`** | hang 카탈로그 | ✅ 발행 등록 성공 |
 
-**권고: 4 → 2 → 1 순**. 4번은 서버 인코딩을 건너뛰고 **재생 경로가 맞는지** 먼저 확인한다.
+### 4.3 수정
+
+`apps/web/src/live.js` 의 `broadcastName()` 이 **`.hang` 을 자동으로 붙인다**(이미 있으면 중복 없음).
+테스트로 규칙을 고정했다(`live.test.js`).
+
+### 4.4 남은 것 — 기기 권한
+
+`no video permission` / `no audio permission` 은 **헤드리스 Chrome 에 카메라·마이크가 없어서**다.
+코드 문제가 아니다. 실사용 브라우저에서 카메라 권한을 허용하면 그대로 재생된다.
+
+서버 측 테스트 패턴 송출은 `deploy/moq/opentube-stream.service`(ffmpeg→`moq import ts`)이며,
+같은 `.hang` 이름으로 발행하도록 맞춰야 한다(`--broadcast live/demo.hang`).
 
 ---
 

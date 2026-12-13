@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>moq 왕복 검증</title>
+<style>
+  body { background:#0f0f10; color:#f4f4f5; font:14px/1.5 system-ui; margin:0; padding:20px; }
+  h1 { font-size:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; }
+  .box { border:1px solid #27272a; border-radius:10px; padding:10px; background:#18181b; }
+  .box h2 { font-size:12px; color:#a1a1aa; margin:0 0 8px; text-transform:uppercase; letter-spacing:.06em; }
+  video, moq-publish video, moq-watch { width:100%; aspect-ratio:16/9; background:#000; display:block; border-radius:8px; }
+  #log { margin-top:16px; font:12px/1.6 ui-monospace, monospace; color:#a1a1aa; white-space:pre-wrap; max-height:320px; overflow:auto; border-top:1px solid #27272a; padding-top:10px; }
+  .ok { color:#4ade80; } .bad { color:#f87171; }
+</style>
+</head>
+<body>
+<h1>moq 왕복 검증 — 발행 → 구독</h1>
+<div class="row">
+  <div class="box"><h2>Publish (카메라)</h2>
+    <moq-publish id="pub" name="live/demo.hang" source="camera">
+      <video muted autoplay playsinline></video>
+    </moq-publish>
+  </div>
+  <div class="box"><h2>Watch</h2>
+    <moq-watch id="wat" url="__RELAY__" name="live/demo.hang" muted follow>
+      <canvas></canvas>
+    </moq-watch>
+  </div>
+</div>
+<div id="log"></div>
+<script>
+  // moq 엘리먼트는 **절대 URL** 만 받는다(실측: "invalid url=\"/moq\", expected an absolute URL").
+  // 프로토콜은 http/https 만 허용되고, WebSocket 은 엘리먼트가 내부에서 qmux 로 협상한다.
+  document.querySelectorAll('moq-publish, moq-watch').forEach((el) => {
+    el.setAttribute('url', `${location.protocol}//${location.host}/moq`);
+  });
+</script>
+<script type="module">
+const L = (m, cls='') => {
+  const d = document.getElementById('log');
+  d.innerHTML += `<div class="${cls}">${new Date().toISOString().slice(11,19)} ${m}</div>`;
+  d.scrollTop = d.scrollHeight;
+};
+window.onerror = (e) => L('window.error: ' + e, 'bad');
+window.addEventListener('unhandledrejection', (e) => L('rejection: ' + e.reason, 'bad'));
+
+try {
+  await import('https://esm.sh/@moq/publish@0.22/element');
+  L('publish element loaded', 'ok');
+} catch (e) { L('publish load failed: ' + e.message, 'bad'); }
+try {
+  await import('https://esm.sh/@moq/watch@0.22/element');
+  L('watch element loaded', 'ok');
+} catch (e) { L('watch load failed: ' + e.message, 'bad'); }
+
+for (const id of ['pub','wat']) {
+  const el = document.getElementById(id);
+  if (!el) { L(id + ' not upgraded (customElements 미등록)', 'bad'); continue; }
+  el.addEventListener('error', (e) => L(`${id} error: ${e.message || e.type}`, 'bad'));
+  el.addEventListener('status', (e) => L(`${id} status: ${e.detail?.message ?? e.detail ?? ''}`));
+  L(`${id} upgraded: ${el.constructor.name}`);
+}
+</script>
+</body>
+</html>
