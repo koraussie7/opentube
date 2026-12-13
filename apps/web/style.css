@@ -1,0 +1,185 @@
+/* style.css — OpenTube 시청 UI. 다크 기본. */
+:root {
+  --bg: #0f0f10;
+  --bg-2: #18181b;
+  --fg: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #e11d48;
+  --line: #27272a;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+}
+
+/* ── 상단 바 ─────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+}
+.brand { color: var(--fg); font-weight: 700; text-decoration: none; letter-spacing: -0.02em; }
+.nav { display: flex; gap: 14px; color: var(--muted); font-size: 13px; }
+.mock-badge {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+/* ── 2-column 레이아웃 (M3-1) ────────────────────────── */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 20px 16px 64px;
+}
+.stage > .player-column { min-width: 0; }
+
+/* 극장 모드(M3-2 `T`) */
+.stage .player.theater { border-radius: 0; }
+
+/* ── 플레이어 ───────────────────────────────────────── */
+.player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #52525b;
+  font-size: 20px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+.status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(225, 29, 72, 0.9);
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.now-chapter {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  font-size: 12px;
+  color: #e4e4e7;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+/* ── 컨트롤 ─────────────────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 4px;
+}
+.ctl {
+  background: var(--bg-2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ctl[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ctl:hover { border-color: #3f3f46; }
+.progress {
+  flex: 1;
+  height: 6px;
+  background: var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  position: relative;
+}
+.progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; }
+.time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 104px; text-align: right; }
+
+/* ── 메타 ───────────────────────────────────────────── */
+.title { font-size: 20px; margin: 4px 0 8px; line-height: 1.35; }
+.byline { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; color: var(--muted); font-size: 13px; }
+.channel { color: var(--fg); font-weight: 600; }
+.meta-line { margin-left: auto; }
+
+/* ── 챕터 ───────────────────────────────────────────── */
+.h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 24px 0 10px; }
+.chapters { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.chapter {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: var(--fg);
+  padding: 7px 8px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.chapter:hover { background: var(--bg-2); }
+.chapter.active { border-left-color: var(--accent); background: rgba(225, 29, 72, 0.08); }
+.chapter-time { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 48px; }
+
+/* ── Up next ────────────────────────────────────────── */
+.upnext { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.upnext-link { display: grid; grid-template-columns: 120px 1fr; gap: 10px; text-decoration: none; color: inherit; }
+.upnext-thumb {
+  grid-row: span 2;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: #52525b;
+  padding: 6px;
+  text-align: center;
+  overflow: hidden;
+}
+.upnext-title { font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.upnext-meta { font-size: 12px; color: var(--muted); }
+
+/* ── 좁은 화면: 1-column (M3-1 반응형) ───────────────── */
+@media (max-width: 1024px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .meta-line { margin-left: 0; }
+}
+
+/* ── 극장 모드: 좌우 여백 제거, 사이드 숨김 ───────────── */
+html[data-theater="on"] .stage { grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-right: 0; }
+html[data-theater="on"] .player { border-radius: 0; }
+html[data-theater="on"] .side-column { display: none; }

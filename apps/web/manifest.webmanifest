@@ -1,0 +1,12 @@
+{
+  "name": "OpenTube",
+  "short_name": "OpenTube",
+  "description": "로컬 우선 비디오 플랫폼",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0f10",
+  "theme_color": "#0f0f10",
+  "icons": [
+    { "src": "/og.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

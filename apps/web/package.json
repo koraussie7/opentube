@@ -1,0 +1,12 @@
+{
+  "name": "@opentube/web",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "OpenTube 시청 UI (무빌드 — 브라우저가 그대로 로드)",
+  "scripts": {
+    "build": "node --check src/app.js && node --check src/player.js && node --check src/keymap.js && node --check src/format.js && node --check src/fixtures.js && node --check src/i18n.js && node scripts/prepare-dist.js",
+    "test": "node --test test/",
+    "start": "node scripts/prepare-dist.js"
+  }
+}

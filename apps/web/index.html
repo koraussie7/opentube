@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OpenTube — Watch</title>
+<!-- PWA · 링크 미리보기 (T3 M3-5) -->
+<meta name="theme-color" content="#0f0f10" />
+<meta name="description" content="OpenTube — 로컬 우선 비디오 플랫폼" />
+<meta property="og:title" content="OpenTube" />
+<meta property="og:type" content="video.other" />
+<meta property="og:image" content="/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a class="brand" href="/" data-i18n="app.title">OpenTube</a>
+    <nav class="nav">
+      <span class="nav-search" data-i18n="nav.search">Search</span>
+      <span class="nav-studio" data-i18n="nav.studio">Studio</span>
+    </nav>
+    <span class="mock-badge" title="실데이터 아님 — T2 후 교체">Mock</span>
+  </header>
+
+  <main id="stage" class="stage">
+    <section class="player-column">
+      <div id="player" class="player">
+        <video id="video" class="video" playsinline preload="metadata">
+          <track id="caption-track" kind="subtitles" srclang="ko" label="한국어" default />
+        </video>
+        <div id="poster" class="poster" aria-hidden="true"></div>
+        <span id="status-badge" class="status-badge" hidden></span>
+        <span id="now-chapter" class="now-chapter"></span>
+      </div>
+
+      <div class="controls">
+        <button id="play-toggle" class="ctl" type="button" aria-pressed="false" aria-label="재생/정지">▶</button>
+        <div id="progress" class="progress" role="slider" aria-label="재생 위치" tabindex="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span id="time" class="time">0:00 / 0:00</span>
+        <button id="captions-toggle" class="ctl" type="button" aria-pressed="false" aria-label="자막">CC</button>
+        <button id="autoplay-toggle" class="ctl" type="button" aria-pressed="false" aria-label="자동 재생">Auto</button>
+        <button id="pip-btn" class="ctl" type="button" aria-pressed="false" aria-label="작은 화면">PiP</button>
+        <button id="theater-btn" class="ctl" type="button" aria-label="극장 모드">Theater</button>
+        <button id="fullscreen-btn" class="ctl" type="button" aria-label="전체화면">Full</button>
+      </div>
+
+      <div class="meta">
+        <h1 id="title" class="title"></h1>
+        <div class="byline">
+          <span id="channel" class="channel"></span>
+          <span id="handle" class="handle"></span>
+          <span id="meta" class="meta-line"></span>
+        </div>
+      </div>
+
+      <section id="chapters-panel" class="chapters-panel">
+        <h2 class="h2" data-i18n="watch.chapters">Chapters</h2>
+        <ol id="chapters" class="chapters"></ol>
+      </section>
+    </section>
+
+    <aside class="side-column">
+      <h2 class="h2" data-i18n="watch.upnext">Up next</h2>
+      <ol id="upnext-list" class="upnext"></ol>
+    </aside>
+  </main>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -27,9 +27,9 @@ npm test
 ## 상태
 
 - [x] T0 저장소 골격
+- [x] T3 시청 UI (LocalPeer 패턴)
 - [ ] T1 moq 라이브
 - [ ] T2 스토리지·HLS
-- [ ] T3 시청 UI
 - [ ] T4 임포터
 - [ ] T5 검색
 - [ ] T6 보관 정책

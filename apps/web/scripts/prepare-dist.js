@@ -1,0 +1,34 @@
+/**
+ * scripts/prepare-dist.js — 무빌드 UI 를 apps/web/dist 로 복사한다.
+ *
+ * 왜 번들러가 없는가
+ *  - T3 의 목표는 **동작하는 시청 UI + 검증 가능한 로직**이다. React/Vite 를 넣으면
+ *    빌드 의존성이 먼저 생기고, UI 자체는 나중이 된다.
+ *  - 소스는 ESM 이고 브라우저가 직접 로드한다. 배포 시 그대로 정적 서빙하면 된다.
+ *
+ * 하는 일
+ *  - index.html, style.css, manifest.webmanifest, src/*.js 를 dist/ 로 복사
+ *  - index.html 의 `/src/x.js` 경로를 `/x.js` 로 평탄화(import 상대경로 유지)
+ */
+import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const dist = join(root, 'dist');
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+
+// index.html — src 경로 평탄화
+const html = readFileSync(join(root, 'index.html'), 'utf8')
+  .replace(/\/src\/([a-z0-9-]+\.js)/g, '/$1');
+writeFileSync(join(dist, 'index.html'), html);
+
+for (const f of ['style.css', 'manifest.webmanifest']) {
+  cpSync(join(root, f), join(dist, f));
+}
+cpSync(join(root, 'src'), dist, { recursive: true });
+
+console.log(`dist: ${dist}`);
