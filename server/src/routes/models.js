@@ -103,5 +103,34 @@ export function modelsRouter({ fetcher = globalThis.fetch, env = process.env } =
     }
   });
 
+  /**
+   * POST /api/chat — 로컬 LLM 대화(프록시).
+   * 수십 초 걸릴 수 있으므로 **이 라우트만 타임아웃을 길게** 잡는다.
+   */
+  r.post('/api/chat', async (req, res) => {
+    const body = req.body ?? {};
+    const warmup = Number(process.env.OPENLIVE_CHAT_TIMEOUT_MS || 180000);
+    try {
+      const up = await (async () => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), warmup);
+        try {
+          return await fetcher(`${base}/api/chat`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json', ...authHeaders(env) },
+            body: JSON.stringify(body),
+            signal: ctrl.signal,
+          });
+        } finally {
+          clearTimeout(t);
+        }
+      })();
+      const out = await up.json().catch(() => ({}));
+      res.status(up.status).json(out);
+    } catch (e) {
+      res.status(504).json({ error: 'chat_timeout_or_unreachable', message: String(e?.message || e) });
+    }
+  });
+
   return r;
 }

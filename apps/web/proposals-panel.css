@@ -1,0 +1,154 @@
+/* ─────────────────────────────────────────────────────────────
+ * proposals-panel.css — 에이전트 제안 카드 (style.css 뒤에 로드)
+ *
+ * ⚠️ style.css 의 실제 변수 이름을 쓴다. 존재하지 않는 변수(--surface, --border)에
+ *    fallback(#fff)을 붙이면 다크 테마에서 흰 카드가 되어 글자가 안 보인다.
+ *
+ *   --velvet #120e27  방(배경)      --curtain #211a3e  표면(패널)
+ *   --curtain-edge #342a58 테두리   --limelight #f6efe7 주 텍스트
+ *   --dust #a8a0c2 보조 텍스트      --houselight #ffa86b 주 색
+ *   --ember #ff5468 경고            --signal #7cdfb3 정상
+ *   별칭: --bg --fg --muted --accent --line --on-accent --radius
+ * ────────────────────────────────────────────────────────── */
+
+.ap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ap-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #342a58);
+  border-left-width: 3px;
+  border-radius: var(--radius, 12px);
+  background: var(--curtain, #211a3e);
+  color: var(--fg, #f6efe7);
+}
+
+/* kind 별 좌측 띠 — kind 를 두 번 말하지 않고 색으로만 구분 */
+.ap-card[data-kind='metadata'] { border-left-color: var(--accent, #ffa86b); }
+.ap-card[data-kind='chapters'] { border-left-color: var(--signal, #7cdfb3); }
+.ap-card[data-kind='poster']   { border-left-color: #9d8cf0; }
+
+.ap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ap-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #ffa86b) 16%, transparent);
+  color: var(--accent, #ffa86b);
+}
+
+.ap-agent {
+  font-size: 11px;
+  color: var(--muted, #a8a0c2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-preview {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ap-preview li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 챕터 줄은 "0:45 제목" 형태라 숫자 폭을 고정해야 스캔이 빠르다 */
+.ap-card[data-kind='chapters'] .ap-preview li {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 근거는 항상 보인다 — 숨기면 이유 없이 승인하게 된다 */
+.ap-why {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted, #a8a0c2);
+  border-top: 1px dashed var(--line, #342a58);
+  padding-top: 7px;
+}
+
+.ap-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ap-actions button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: filter 120ms ease, background 120ms ease;
+}
+
+.ap-ok {
+  background: var(--accent, #ffa86b);
+  color: var(--on-accent, #120e27);
+}
+
+.ap-ok:hover { filter: brightness(1.08); }
+
+.ap-no {
+  background: transparent;
+  color: var(--muted, #a8a0c2);
+  border-color: var(--line, #342a58);
+}
+
+.ap-no:hover {
+  color: var(--fg, #f6efe7);
+  border-color: var(--muted, #a8a0c2);
+}
+
+.ap-actions button:disabled { opacity: 0.45; cursor: progress; }
+
+.ap-msg {
+  margin: 0;
+  font-size: 12px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--signal, #7cdfb3) 12%, transparent);
+  color: var(--signal, #7cdfb3);
+}
+
+/* 실패/변경없음은 경고색으로 구분한다 */
+.ap-msg[data-tone='warn'] {
+  background: color-mix(in srgb, var(--ember, #ff5468) 14%, transparent);
+  color: var(--ember, #ff5468);
+}
+
+.ap-empty {
+  margin: 0;
+  padding: 16px;
+  font-size: 13px;
+  color: var(--muted, #a8a0c2);
+  text-align: center;
+  border: 1px dashed var(--line, #342a58);
+  border-radius: var(--radius, 12px);
+}

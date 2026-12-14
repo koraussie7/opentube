@@ -19,6 +19,8 @@ import { t, apply } from './i18n.js';
 import { fetchVideos, fetchManifest, toUiVideo } from './api.js';
 import { mountLive } from './live.js';
 import { mountModelsPanel } from './models-panel.js';
+import { mountChatPanel } from './chat-panel.js';
+import { mountProposalsPanel } from './proposals-panel.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -345,11 +347,35 @@ export function mount(root = document) {
       badge.textContent = `재생 불가 (${attached.reason})`;
     }
 
-    // 로컬 LLM 패널: 항상 마운트(모델이 없으면 '미준비' 를 정직하게 표시).
+    // 로컬 LLM 대화 패널
+  mountChatPanel($('#chat-host')).catch((e) => {
+    const host = $('#chat-host');
+    if (host) host.textContent = `대화 패널 실패: ${e?.message ?? e}`;
+  });
+
+  // 로컬 LLM 패널: 항상 마운트(모델이 없으면 '미준비' 를 정직하게 표시).
   mountModelsPanel($('#models-host')).catch((e) => {
     const host = $('#models-host');
     if (host) host.textContent = `모델 패널 실패: ${e?.message ?? e}`;
   });
+  // 에이전트 제안 패널 — 항상 표시. 제안이 없으면 .ap-empty 안내를 보여준다.
+  // (섹션을 숨기는 것보다 "지금 제안 없음"을 보여주는 편이 상태를 오해하지 않게 한다)
+  const proposalsPanel = $('#proposals-panel');
+  if (proposalsPanel) {
+    const apHost = $('#proposals-host');
+    // 데모 카탈로그는 fixture 이고 서버 영상은 demo1 이다 → 실제 src 가 있을 때만 videoId 로 좁힌다.
+    mountProposalsPanel(apHost, { videoId: video.src ? video.id : null })
+      .refresh()
+      .catch((e) => {
+        if (!apHost) return;
+        apHost.replaceChildren();
+        const p = document.createElement('p');
+        p.className = 'ap-empty';
+        p.textContent = `제안 목록을 불러오지 못했습니다: ${e?.message ?? e}`;
+        apHost.append(p);
+      });
+    proposalsPanel.hidden = false;
+  }
 
   // 라이브: `?live=<id>` 가 있을 때만 마운트한다.
     const liveId = new URLSearchParams(location.search).get('live');

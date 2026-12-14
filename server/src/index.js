@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { openDb, migrate, DB_PATH } from '../../scripts/migrate.js';
 import { videosRouter } from './routes/videos.js';
+import { proposalsRouter } from './routes/proposals.js';
 import { modelsRouter } from './routes/models.js';
 import { MEDIA_ROOT } from './media.js';
 
@@ -39,6 +40,7 @@ app.get('/api/health', (_req, res) => {
 
 // T2: 업로드·HLS·매니페스트·원본 다운로드
 app.use(videosRouter(db));
+app.use(proposalsRouter(db));
 // 로컬 LLM: OpenLive(/api/models) 로의 얇은 프록시. 토큰은 서버가 주입한다.
 app.use(modelsRouter());
 

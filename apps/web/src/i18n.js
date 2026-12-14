@@ -21,6 +21,7 @@ export const DICT = {
     'watch.captions': '자막',
     'watch.live': '라이브',
     'watch.models': '로컬 LLM',
+    'watch.chat': '로컬 LLM 대화',
     'empty.none': '표시할 영상이 없습니다.',
   },
   en: {
@@ -37,6 +38,7 @@ export const DICT = {
     'watch.captions': 'Captions',
     'watch.live': 'Live',
     'watch.models': 'Local LLM',
+    'watch.chat': 'Local LLM chat',
     'empty.none': 'Nothing to show.',
   },
 };

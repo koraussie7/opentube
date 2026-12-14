@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>OpenTube — Watch</title>
 <!-- PWA · 링크 미리보기 (T3 M3-5) -->
-<meta name="theme-color" content="#0f0f10" />
+<meta name="theme-color" content="#120e27" />
 <meta name="description" content="OpenTube — 로컬 우선 비디오 플랫폼" />
 <meta property="og:title" content="OpenTube" />
 <meta property="og:type" content="video.other" />
 <meta property="og:image" content="/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@400;500;600&display=swap" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="stylesheet" href="/style.css" />
-</head>
+  <link rel="stylesheet" href="/proposals-panel.css" />
+  </head>
 <body>
 <div id="app">
   <header class="topbar">
@@ -58,9 +62,18 @@
         </div>
       </div>
 
+      <section id="chat-panel" class="chat-panel">
+        <h2 class="h2" data-i18n="watch.chat">로컬 LLM 대화</h2>
+        <div id="chat-host" class="chat-host"></div>
+      </section>
+
       <section id="models-panel" class="models-panel">
         <h2 class="h2" data-i18n="watch.models">로컬 LLM</h2>
         <div id="models-host" class="models-host">불러오는 중…</div>
+      </section>
+      <section id="proposals-panel" class="proposals-panel" hidden>
+        <h2 class="h2">에이전트 제안</h2>
+        <div id="proposals-host" class="ap-list"></div>
       </section>
 
       <section id="live-panel" class="live-panel" hidden>

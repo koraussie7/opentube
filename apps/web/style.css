@@ -1,12 +1,25 @@
-/* style.css — OpenTube 시청 UI. 다크 기본. */
+/* style.css — OpenTube 시청 UI. **Lounge 극장 테마**(velvet/limelight/houselight).
+   토큰 출처: Gingerbreadfork/lounge companion DESIGN(§3). 다크 방, 콘텐츠는 빛. */
 :root {
-  --bg: #0f0f10;
-  --bg-2: #18181b;
-  --fg: #f4f4f5;
-  --muted: #a1a1aa;
-  --accent: #e11d48;
-  --line: #27272a;
+  --velvet: #120e27;      /* 방(배경) */
+  --curtain: #211a3e;     /* 표면(패널) */
+  --curtain-edge: #342a58;/* 테두리 */
+  --limelight: #f6efe7;   /* 주 텍스트 */
+  --dust: #a8a0c2;        /* 보조 텍스트 */
+  --houselight: #ffa86b;  /* 하우스라이트(주 색) */
+  --ember: #ff5468;       /* 경고/라이브 */
+  --signal: #7cdfb3;      /* 정상 상태 */
+  --bg: var(--velvet);
+  --bg-2: var(--curtain);
+  --fg: var(--limelight);
+  --muted: var(--dust);
+  --accent: var(--houselight);
+  --line: var(--curtain-edge);
+  --on-accent: var(--velvet);
   --radius: 12px;
+  --font-display: 'Bricolage Headline', 'Bricolage Grotesque', 'Figtree', system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --font-text: 'Figtree', system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -15,7 +28,9 @@ html, body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 /* ── 상단 바 ─────────────────────────────────────────── */
@@ -31,7 +46,7 @@ html, body {
   background: var(--bg);
   z-index: 10;
 }
-.brand { color: var(--fg); font-weight: 700; text-decoration: none; letter-spacing: -0.02em; }
+.brand { color: var(--fg); font-family: var(--font-display); font-weight: 600; font-size: 18px; text-decoration: none; letter-spacing: -0.01em; }
 .nav { display: flex; gap: 14px; color: var(--muted); font-size: 13px; }
 .source-badge {
   margin-left: auto;
@@ -84,7 +99,7 @@ html, body {
   position: absolute;
   top: 12px;
   left: 12px;
-  background: rgba(225, 29, 72, 0.9);
+  background: rgba(255, 84, 104, 0.92);
   color: #fff;
   font-size: 12px;
   padding: 4px 10px;
@@ -95,7 +110,7 @@ html, body {
   bottom: 12px;
   left: 12px;
   font-size: 12px;
-  color: #e4e4e7;
+  color: var(--limelight);
   background: rgba(0, 0, 0, 0.6);
   padding: 3px 8px;
   border-radius: 6px;
@@ -117,8 +132,8 @@ html, body {
   font-size: 12px;
   cursor: pointer;
 }
-.ctl[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.ctl:hover { border-color: #3f3f46; }
+.ctl[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ctl:hover { border-color: var(--accent); }
 .progress {
   flex: 1;
   height: 6px;
@@ -131,13 +146,13 @@ html, body {
 .time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 104px; text-align: right; }
 
 /* ── 메타 ───────────────────────────────────────────── */
-.title { font-size: 20px; margin: 4px 0 8px; line-height: 1.35; }
+.title { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 4px 0 8px; line-height: 1.3; letter-spacing: -0.01em; }
 .byline { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; color: var(--muted); font-size: 13px; }
 .channel { color: var(--fg); font-weight: 600; }
 .meta-line { margin-left: auto; }
 
 /* ── 챕터 ───────────────────────────────────────────── */
-.h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 24px 0 10px; }
+.h2 { font-family: var(--font-display); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 24px 0 10px; }
 .chapters { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .chapter {
   display: flex;
@@ -154,8 +169,26 @@ html, body {
   border-radius: 6px;
 }
 .chapter:hover { background: var(--bg-2); }
-.chapter.active { border-left-color: var(--accent); background: rgba(225, 29, 72, 0.08); }
+.chapter.active { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .chapter-time { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 48px; }
+
+/* ── 로컬 LLM 대화 ───────────────────────────────────── */
+.chat-panel { margin-top: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.chat-host { display: grid; gap: 10px; }
+.chat-log { display: grid; gap: 8px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+.chat-empty { color: var(--muted); font-size: 13px; margin: 0; }
+.chat-msg { display: grid; gap: 3px; }
+.chat-role { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.chat-text { font-size: 14px; line-height: 1.5; padding: 8px 11px; border-radius: 10px; background: var(--velvet); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-msg.user .chat-text { background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.chat-msg.assistant .chat-text { background: var(--curtain); border: 1px solid var(--line); }
+.chat-msg.pending .chat-text { color: var(--muted); font-style: italic; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.chat-form input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+.chat-form button { background: var(--accent); color: var(--on-accent); font-weight: 600; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.chat-form button:disabled, .chat-form input:disabled { opacity: .5; cursor: not-allowed; }
+.chat-summary { margin: 0; font-size: 11px; color: var(--muted); }
 
 /* ── 로컬 LLM 패널 ───────────────────────────────────── */
 .models-panel { margin-top: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
@@ -166,20 +199,20 @@ html, body {
 .mp-badge[data-state="not-ready"] { color: #fbbf24; border-color: #78350f; background: rgba(120,53,15,.2); }
 .mp-usage { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .mp-installed { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.model-chip { font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: #e4e4e7; }
-.model-chip.active { border-color: var(--accent); color: #fff; background: rgba(225,29,72,.1); }
+.model-chip { font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--limelight); }
+.model-chip.active { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .model-empty { font-size: 12px; color: var(--muted); }
 .mp-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.mp-actions button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+.mp-actions button { background: var(--accent); color: var(--on-accent); font-weight: 600; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
 .mp-actions button.secondary { background: var(--bg-2); color: var(--fg); border: 1px solid var(--line); }
 .mp-actions button[hidden] { display: none; }
-.mp-actions button:disabled { background: #3f3f46; color: #a1a1aa; cursor: not-allowed; }
+.mp-actions button:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
 .mp-progress-text { font-size: 12px; color: var(--muted); }
 .mp-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
 .mp-bar-fill { height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
 .mp-bar.indeterminate .mp-bar-fill { animation: mp-slide 1.2s ease-in-out infinite; }
 @keyframes mp-slide { 0% { margin-left: 0 } 50% { margin-left: 60% } 100% { margin-left: 0 } }
-.mp-error { color: #f87171; font-size: 12px; margin: 0; overflow-wrap: anywhere; }
+.mp-error { color: var(--ember); font-size: 12px; margin: 0; overflow-wrap: anywhere; }
 
 /* ── 라이브 패널 ─────────────────────────────────────── */
 .live-panel { margin-top: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
@@ -195,12 +228,13 @@ html, body {
 .verify-grid { display: grid; grid-template-columns: 100px 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
 .verify-grid dt { color: var(--muted); }
 .verify-grid dd { margin: 0; overflow-wrap: anywhere; }
-.verify-grid code { font-size: 12px; color: #e4e4e7; }
+.verify-grid code { font-size: 12px; color: var(--limelight); }
 .verify-grid a { color: var(--accent); }
 
 /* ── Up next ────────────────────────────────────────── */
 .upnext { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.upnext-link { display: grid; grid-template-columns: 120px 1fr; gap: 10px; text-decoration: none; color: inherit; }
+.upnext-link { display: grid; border-radius: 10px; grid-template-columns: 120px 1fr; gap: 10px; text-decoration: none; color: inherit; }
+.upnext-link:hover .upnext-title { color: var(--accent); }
 .upnext-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
 .upnext-thumb {
   grid-row: span 2;
@@ -211,7 +245,7 @@ html, body {
   display: grid;
   place-items: center;
   font-size: 10px;
-  color: #52525b;
+  color: var(--dust);
   padding: 6px;
   text-align: center;
   overflow: hidden;

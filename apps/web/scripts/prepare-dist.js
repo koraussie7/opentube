@@ -45,7 +45,7 @@ for (const f of srcFiles) {
   writeFileSync(join(dist, f), out);
 }
 
-for (const f of ['style.css', 'manifest.webmanifest']) {
+for (const f of ['style.css', 'proposals-panel.css', 'manifest.webmanifest']) {
   cpSync(join(root, f), join(dist, f));
 }
 // vendor: hls.js (브라우저 네이티브 HLS 가 없을 때). 라이선스 파일도 함께 배포한다.
