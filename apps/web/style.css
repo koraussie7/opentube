@@ -1011,3 +1011,8 @@ html[data-theater='on'] .side-column { display: none; }
   border: 1px solid var(--line);
   color: var(--text-3);
 }
+
+/* V3.5 — 좌측 컬럼 마지막 카드가 화면 경계에 걸리지 않게 */
+.player-column { padding-bottom: 24px; }
+.pc-hint { margin-bottom: 8px; }
+.pc-hint li:last-child { margin-bottom: 2px; }

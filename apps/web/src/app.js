@@ -595,8 +595,13 @@ export function mount(root = document) {
     const panel = $('#verify-panel');
     if (m.ok) {
       panel.hidden = false;
-      $('#verify-content-id').textContent = m.manifest.content_id;
-      $('#verify-count').textContent = String(m.manifest.derived?.length ?? 0);
+      // ⚠️ IPTV 방송이 재생 중이면 이 카드는 **방송 출처/근거**로 쓰인다.
+      //    카탈로그(fixture) 매니페스트 해시로 덮어쓰면 "sha256:..." 가 방송 이름 옆에 남는다.
+      const cidEl = $('#verify-content-id');
+      if (cidEl && cidEl.dataset.kind !== 'tvg') {
+        cidEl.textContent = m.manifest.content_id;
+        $('#verify-count').textContent = String(m.manifest.derived?.length ?? 0);
+      }
     }
   })();
 
