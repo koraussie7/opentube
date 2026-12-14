@@ -20,6 +20,7 @@
  */
 import { Router } from 'express';
 import { parseM3u, toChannel } from '../iptv/m3u.js';
+import { enrichChannel, metaLine } from '../iptv/chanmeta.js';
 import { recommendPlaying, lastRecommendation } from '../iptv/recommend.js';
 import { probeChannel, cachedProbe } from '../iptv/probe.js';
 
@@ -106,8 +107,13 @@ export function iptvRouter() {
             c.tvgId.toLowerCase().includes(q),
         );
       }
+      const withMeta = out.slice(0, limit).map((c) => ({
+        ...c,
+        meta: enrichChannel(c),
+        metaLine: metaLine(c),
+      }));
       res.json({
-        items: out.slice(0, limit),
+        items: withMeta,
         total: out.length,
         cachedAt: at,
         source: CATALOG_URL,

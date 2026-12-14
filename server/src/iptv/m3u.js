@@ -118,6 +118,7 @@ export function parseM3u(text) {
         name: get('tvg-name') || title,
         tvgId: get('tvg-id') || '',
         logo: get('tvg-logo') || '',
+        language: get('tvg-language') || '',
         group: get('group-title') || pendingGroup,
         line: lineNo,
         url: '',
@@ -192,6 +193,7 @@ export function toChannel(e, idx) {
     url: e.url,
     // 국가 태그는 로더가 붙인다.
     country: e.country || '',
+    language: e.language || '',
     // 헤더가 있는 스트림은 프록시로만 재생해야 한다(브라우저가 Referer 를 못 붙임).
     needsProxy: Boolean(e.referrer || e.userAgent),
     referrer: e.referrer || '',

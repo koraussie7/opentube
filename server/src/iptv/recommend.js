@@ -14,6 +14,7 @@
  */
 
 import { probeMany } from './probe.js';
+import { enrichChannel } from './chanmeta.js';
 
 /** @type {null | {at:number, items:any[], stats:any}} */
 let lastRun = null;
@@ -77,11 +78,6 @@ export async function recommendPlaying(channels, opts = {}) {
 
   const byId = new Map(candidates.map((c) => [c.id, c]));
   const alive = probes.filter((p) => p.ok);
-  // ④ "라이브"만 추천: 세그먼트가 수백 개(24시간 VOD형)이거나 #EXT-X-ENDLIST 가 있는
-  //    재생목록은 방송이 아니라 녹화물이다. 방송은 보통 PL 수십 개 + ENDLIST 없음.
-  const isLive = (p) => p.segments > 0 && p.segments < 200 && !p.hasEndlist;
-  const liveAlive = alive.filter(isLive);
-  const dropped = alive.filter((p) => !isLive(p));
 
   // 그룹 다양성: 같은 그룹에서 최대 3개까지. 부족하면 2번째 패스에서 채운다.
   const picked = [];
@@ -94,30 +90,40 @@ export async function recommendPlaying(channels, opts = {}) {
     picked.push(p);
     return true;
   };
-  // 1순위: 살아있는 **한국 라이브** 채널 (사용자 기본 관심사)
-  for (const p of liveAlive) {
+  // 1순위: 살아있는 **한국** 채널 (사용자 기본 관심사)
+  for (const p of alive) {
     if (picked.length >= Math.min(limit, 6)) break;
     if (byId.get(p.id)?.country === 'KR') push(p);
   }
-  for (const p of liveAlive) {
+  for (const p of alive) {
     if (picked.length >= limit) break;
     push(p);
   }
   if (picked.length < limit) {
-    for (const p of liveAlive) {
+    for (const p of alive) {
       if (picked.length >= limit) break;
       if (!picked.includes(p)) picked.push(p);
     }
   }
 
+  // 한국 채널을 항상 앞으로(로그: picked 는 이미 한국 우선이지만, 2차 패스에서 섞일 수 있음).
+  picked.sort((a, b) => {
+    const ka = byId.get(a.id)?.country === 'KR' ? 0 : 1;
+    const kb = byId.get(b.id)?.country === 'KR' ? 0 : 1;
+    return ka - kb;
+  });
+
   const items = picked.map((p) => {
     const ch = byId.get(p.id);
+    const meta = enrichChannel(ch);
     return {
       ...ch,
+      // UI 가 쓰는 보강 메타: 국가(한국어) / 언어(한국어) / 카테고리(비스generic 우선)
+      meta,
       // 추천 이유: 사람이 판단할 수 있는 근거 한 줄.
       rationale:
-        `라이브 · 세그먼트 ${p.segments}개 · ${p.elapsedMs}ms` +
-        (ch?.country === 'KR' ? ' · 한국' : ch?.country ? ` · ${ch.country}` : ''),
+        `세그먼트 ${p.segments}개 확인 · ${p.elapsedMs}ms` +
+        (ch?.country === 'KR' ? ' · 한국 채널' : ''),
       probe: { status: p.status, reason: p.reason, elapsedMs: p.elapsedMs, segments: p.segments },
     };
   });
@@ -127,8 +133,6 @@ export async function recommendPlaying(channels, opts = {}) {
     probed: probes.length,
     alive: alive.length,
     dead: probes.length - alive.length,
-    liveAlive: liveAlive.length,
-    vodExcluded: dropped.length,
     elapsedMs,
     // 실패 사유 분포 — 운영자가 어떤 이유로 죽는지 볼 수 있게.
     reasons: probes.reduce((acc, p) => {

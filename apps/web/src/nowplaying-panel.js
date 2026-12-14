@@ -42,8 +42,11 @@ export function mountNowPlaying(host, opts = {}) {
       grid.append(d);
     };
     if (channel) {
-      cell('국가', channel.country === 'KR' ? '한국' : channel.country || '—', channel.country === 'KR' ? 'is-kr' : '');
-      cell('분류', channel.group || '—');
+      const m = channel.meta ?? {};
+      const isKr = m.isKr ?? channel.country === 'KR';
+      cell('국가', m.country ?? (isKr ? '한국' : channel.country || '—'), isKr ? 'is-kr' : '');
+      cell('언어', m.language ?? '—');
+      cell('분류', m.category?.label && !m.category.isGeneric ? m.category.label : '종합');
       const hd = /(\d{3,4})p/.exec(channel.name ?? '');
       cell('화질', hd ? `${hd[1]}p` : '—');
       cell('응답', probe?.elapsedMs != null ? `${probe.elapsedMs}ms` : '—');

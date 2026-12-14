@@ -202,9 +202,9 @@ export function mountIptvPanel(host, opts = {}) {
       const meta = document.createElement('span');
       meta.className = 'iptv-meta';
       // ③ group 이 'General' 일 때가 많아 정보가 없다 → 국가/카테고리로 대체.
-      meta.textContent = c.group && c.group !== 'General'
-        ? (c.country === 'KR' ? `한국 · ${c.group}` : c.group)
-        : (c.country === 'KR' ? '한국' : '해외');
+      // 서버가 붙인 metaLine(한국 · 뉴스) 우선, 없으면 국가/그룹.
+      meta.textContent = c.metaLine
+        ?? (c.meta ? [c.meta.country, c.meta.category?.isGeneric ? null : c.meta.category?.label].filter(Boolean).join(' · ') : c.group || '해외');
       body.append(name, meta);
       card.append(body);
       card.addEventListener('click', () => play(c, card));

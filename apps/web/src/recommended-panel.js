@@ -137,7 +137,10 @@ export function mountRecommendedPanel(host, opts = {}) {
       name.textContent = ch.name;
       const why = document.createElement('span');
       why.className = 'rec-why';
-      why.textContent = ch.rationale ?? '';
+      const ml = ch.meta
+        ? [ch.meta.country, ch.meta.category?.isGeneric ? null : ch.meta.category?.label].filter(Boolean).join(' · ')
+        : '';
+      why.textContent = [ml, ch.rationale].filter(Boolean).join('  ·  ');
       body.append(name, why);
 
       const tag = document.createElement('span');
