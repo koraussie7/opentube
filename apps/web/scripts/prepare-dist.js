@@ -45,7 +45,11 @@ for (const f of srcFiles) {
   writeFileSync(join(dist, f), out);
 }
 
-for (const f of ['style.css', 'proposals-panel.css', 'manifest.webmanifest']) {
+// 정적 자산(아바타 이미지 등)
+if (existsSync(join(root, 'assets'))) cpSync(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
+if (existsSync(join(root, 'vendor'))) cpSync(join(root, 'vendor'), join(dist, 'vendor'), { recursive: true });
+
+for (const f of ['tokens.css', 'style.css', 'proposals-panel.css', 'iptv-panel.css', 'recommended-panel.css', 'host-panel.css', 'manifest.webmanifest']) {
   cpSync(join(root, f), join(dist, f));
 }
 // vendor: hls.js (브라우저 네이티브 HLS 가 없을 때). 라이선스 파일도 함께 배포한다.

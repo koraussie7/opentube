@@ -21,6 +21,9 @@ import { mountLive } from './live.js';
 import { mountModelsPanel } from './models-panel.js';
 import { mountChatPanel } from './chat-panel.js';
 import { mountProposalsPanel } from './proposals-panel.js';
+import { mountIptvPanel } from './iptv-panel.js';
+import { mountRecommendedPanel } from './recommended-panel.js';
+import { mountHostPanel } from './host-panel.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -191,10 +194,19 @@ export function mount(root = document) {
     const badge = $('#status-badge');
     badge.hidden = s.play !== 'unavailable';
     if (s.play === 'unavailable') {
-      badge.textContent =
-        catalog.source === 'mock'
-          ? 'Mock — 업로드된 영상 없음'
-          : '재생 불가 — 원본 미처리 또는 HLS 미지원';
+      // 상태에 따라 셋을 구분한다. "재생 불가"는 빨강,
+      // "HLS 준비 중"은 조용한 회색(원본만 올라온 정상 상태), 목업은 중립.
+      // mock 소스는 "업로드된 영상 없음"이 정상 상태다(빨간 경고 아님).
+      // 실데이터에서 재생 불가면 대부분 "아직 HLS 파생물이 없음" 이므로 조용히 알린다.
+      if (catalog.source === 'mock') {
+        badge.dataset.tone = 'muted';
+        badge.textContent = 'Mock — 업로드된 영상 없음';
+      } else {
+        badge.dataset.tone = 'pending';
+        badge.textContent = 'HLS 준비 중';
+      }
+    } else {
+      badge.dataset.tone = 'live';
     }
 
     const { index } = chapterAt(video.chapters ?? [], s.time);
@@ -341,10 +353,29 @@ export function mount(root = document) {
       }
       $('#poster').hidden = true;
     } else {
+      // 서버 영상에 HLS 파생물이 아직 없을 때(원본만 업로드됨).
+      // 영상 위에 빨간 "재생 불가"를 띄우면 재생 중인 데모와 모순되어 신뢰를 깎는다.
+      // 대신 poster 를 "준비 중" 안내로 바꾸고, 배지는 조용한 톤으로 남긴다.
       player.load({ src: null });
+      const poster = $('#poster');
+      if (poster) {
+        poster.hidden = false;
+        poster.textContent = '';
+        const box = document.createElement('div');
+        box.className = 'poster-pending';
+        const t = document.createElement('strong');
+        t.textContent = '영상 준비 중';
+        const s2 = document.createElement('span');
+        s2.textContent = '원본만 업로드됨 — HLS 파생물 생성 대기';
+        box.append(t, s2);
+        poster.append(box);
+      }
       const badge = $('#status-badge');
-      badge.hidden = false;
-      badge.textContent = `재생 불가 (${attached.reason})`;
+      if (badge) {
+        badge.hidden = false;
+        badge.dataset.tone = 'pending';
+        badge.textContent = 'HLS 준비 중';
+      }
     }
 
     // 로컬 LLM 대화 패널
@@ -360,12 +391,119 @@ export function mount(root = document) {
   });
   // 에이전트 제안 패널 — 항상 표시. 제안이 없으면 .ap-empty 안내를 보여준다.
   // (섹션을 숨기는 것보다 "지금 제안 없음"을 보여주는 편이 상태를 오해하지 않게 한다)
+  // 호스트가 고른 채널을 플레이어로 재생(IPTV 프록시 경유).
+  function playIptvChannelFallback(ch, opts = {}) {
+    const video = document.querySelector('#video');
+    if (!video) return;
+    const src = `/api/iptv/play/${encodeURIComponent(ch.id)}`;
+    const Hls = window.Hls;
+    if (Hls && Hls.isSupported()) {
+      if (window.__hostHls) window.__hostHls.destroy();
+      const h = new Hls({ lowLatencyMode: true });
+      window.__hostHls = h;
+      h.on(Hls.Events.ERROR, (_e, d) => {
+        if (!d.fatal) return;
+        const t = document.querySelector('#title, .title');
+        if (t) t.textContent = `${ch.name} — 재생 실패`;
+      });
+      h.loadSource(src);
+      h.attachMedia(video);
+    } else {
+      video.src = src;
+    }
+    // 자동재생 정책: 미리보기는 항상 음소거, [보기] 클릭 시에도 소리는 사용자에게 맡긴다.
+    video.muted = true;
+    video.play().catch(() => {});
+    // 제목/부제를 채널에 맞춘다 — 남은 "Demo(moq)" 류 텍스트가 화면에 남지 않게.
+    const title = document.querySelector('#title, .title');
+    if (title) title.textContent = `${ch.name} — 라이브`;
+    const meta = document.querySelector('.meta-line, #meta-line');
+    if (meta) meta.textContent = 'LIVE 방송';
+    const bylineChannel = document.querySelector('.channel');
+    if (bylineChannel) bylineChannel.textContent = 'OpenTube IPTV';
+    // 소스가 실제 방송이면 "HLS 준비 중" 배지는 의미가 없다 → 숨긴다.
+    const badge = document.querySelector('#status-badge');
+    if (badge) {
+      badge.dataset.tone = 'live';
+      badge.textContent = 'LIVE';
+      badge.hidden = false;
+    }
+    // poster(대체 텍스트)도 즉시 숨긴다.
+    const poster = document.querySelector('#poster');
+    if (poster) poster.hidden = true;
+    const nowCh = document.querySelector('.now-chapter');
+    if (nowCh) nowCh.textContent = ch.group ?? '';
+  }
+
+  // 플레이어 상단 스크림 — 소스에 그려진 디버그 라벨 대비를 눌러 준다.
+  {
+    const pl = document.querySelector('.player');
+    if (pl && !pl.querySelector('.player-scrim')) {
+      const scrim = document.createElement('div');
+      scrim.className = 'player-scrim';
+      pl.append(scrim);
+    }
+  }
+
+  // 메인 아바타 호스트 — 추천을 말로 전달하고, 클릭/음성으로 재생.
+  const hostPanelEl = $('#host-panel');
+  let playIptvChannel = null;
+  if (hostPanelEl) {
+    const hp = mountHostPanel($('#host-mount'), {
+      onPlay: (ch) => {
+        if (playIptvChannel) playIptvChannel(ch);
+        else playIptvChannelFallback(ch);
+        hp.say();
+      },
+      // 첫 화면: 추천 1순위를 음소거 미리보기로 올린다(플레이스홀더 대신 실제 방송).
+      onPreview: (ch) => playIptvChannelFallback(ch, { unmuteFirst: false, preview: true }),
+    });
+    hp.refresh().catch(() => {});
+  }
+
+  // 에이전트 추천: 실제 세그먼트 응답으로 검증된 "지금 재생 가능한" 채널.
+  const recPanel = $('#rec-panel');
+  if (recPanel) {
+    const recHost = $('#rec-host');
+    const rp = mountRecommendedPanel(recHost, { video: document.querySelector('#video'), limit: 12 });
+    rp.refresh().catch(() => {
+      if (recHost) recHost.textContent = '추천을 불러오지 못했습니다.';
+    });
+  }
+
+  // 무료 IPTV (한국 기본) — 플레이어와 연결해 채널 클릭 시 즉시 재생.
+  const iptvPanel = $('#iptv-panel');
+  if (iptvPanel) {
+    const iptvHost = $('#iptv-host');
+    mountIptvPanel(iptvHost, {
+      video: document.querySelector('#video'),
+      initialGroup: 'Korea',
+      limit: 100,
+    })
+      .refresh()
+      .catch((e) => {
+        if (!iptvHost) return;
+        iptvHost.replaceChildren();
+        const p = document.createElement('p');
+        p.className = 'iptv-empty';
+        p.textContent = `IPTV 를 불러오지 못했습니다: ${e?.message ?? e}`;
+        iptvHost.append(p);
+      });
+  }
+
   const proposalsPanel = $('#proposals-panel');
   if (proposalsPanel) {
     const apHost = $('#proposals-host');
+    const countEl = $('#proposals-count');
     // 데모 카탈로그는 fixture 이고 서버 영상은 demo1 이다 → 실제 src 가 있을 때만 videoId 로 좁힌다.
-    mountProposalsPanel(apHost, { videoId: video.src ? video.id : null })
-      .refresh()
+    const panel = mountProposalsPanel(apHost, { videoId: video.src ? video.id : null });
+    panel
+      .refreshAndCount()
+      .then((n) => {
+        if (countEl) countEl.textContent = n ? String(n) : '';
+        // 카드가 실제로 렌더된 뒤에만 판정한다(이전엔 렌더 전에 n=0 으로 접혀 사라졌다).
+        proposalsPanel.hidden = n === 0;
+      })
       .catch((e) => {
         if (!apHost) return;
         apHost.replaceChildren();
@@ -373,8 +511,8 @@ export function mount(root = document) {
         p.className = 'ap-empty';
         p.textContent = `제안 목록을 불러오지 못했습니다: ${e?.message ?? e}`;
         apHost.append(p);
+        proposalsPanel.hidden = false;
       });
-    proposalsPanel.hidden = false;
   }
 
   // 라이브: `?live=<id>` 가 있을 때만 마운트한다.

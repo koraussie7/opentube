@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>OpenTube — Watch</title>
 <!-- PWA · 링크 미리보기 (T3 M3-5) -->
-<meta name="theme-color" content="#120e27" />
+<meta name="theme-color" content="#0A0810" />
 <meta name="description" content="OpenTube — 로컬 우선 비디오 플랫폼" />
 <meta property="og:title" content="OpenTube" />
 <meta property="og:type" content="video.other" />
@@ -13,10 +13,14 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
 <link rel="manifest" href="/manifest.webmanifest" />
-<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/proposals-panel.css" />
+    <link rel="stylesheet" href="/iptv-panel.css" />
+    <link rel="stylesheet" href="/recommended-panel.css" />
+    <link rel="stylesheet" href="/host-panel.css" />
   </head>
 <body>
 <div id="app">
@@ -62,20 +66,6 @@
         </div>
       </div>
 
-      <section id="chat-panel" class="chat-panel">
-        <h2 class="h2" data-i18n="watch.chat">로컬 LLM 대화</h2>
-        <div id="chat-host" class="chat-host"></div>
-      </section>
-
-      <section id="models-panel" class="models-panel">
-        <h2 class="h2" data-i18n="watch.models">로컬 LLM</h2>
-        <div id="models-host" class="models-host">불러오는 중…</div>
-      </section>
-      <section id="proposals-panel" class="proposals-panel" hidden>
-        <h2 class="h2">에이전트 제안</h2>
-        <div id="proposals-host" class="ap-list"></div>
-      </section>
-
       <section id="live-panel" class="live-panel" hidden>
         <h2 class="h2" data-i18n="watch.live">라이브</h2>
         <div id="live-host" class="live-host"></div>
@@ -97,11 +87,32 @@
     </section>
 
     <aside class="side-column">
-      <h2 class="h2" data-i18n="watch.upnext">Up next</h2>
-      <ol id="upnext-list" class="upnext"></ol>
+
+      <section id="host-panel" class="host-panel">
+        <div id="host-mount"></div>
+      </section>
+      <section id="rec-panel" class="rec-panel">
+        <div id="rec-host" class="rec-host"></div>
+      </section>
+      <section id="iptv-panel" class="iptv-panel">
+        <h2 class="h2">무료 IPTV <span class="iptv-kr">KR · 한국</span></h2>
+        <div id="iptv-host" class="iptv-host"></div>
+      </section>
+
+      <section id="proposals-panel" class="proposals-panel" hidden>
+        <h2 class="h2">에이전트 제안 <span id="proposals-count" class="h2-count"></span></h2>
+        <div id="proposals-host" class="ap-list"></div>
+      </section>
+
+      <section class="upnext-panel">
+        <h2 class="h2" data-i18n="watch.upnext">Up next</h2>
+        <ol id="upnext-list" class="upnext"></ol>
+      </section>
+
     </aside>
   </main>
 </div>
-<script type="module" src="/app.js"></script>
+<script src="/vendor/hls.min.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

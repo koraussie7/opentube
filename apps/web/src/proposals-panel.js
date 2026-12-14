@@ -157,11 +157,13 @@ export function mountProposalsPanel(host, opts = {}) {
       return;
     }
 
+    let rendered = 0;
     const order = { metadata: 0, chapters: 1, poster: 2 };
     const items = data.items.slice().sort(
       (a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9) || a.id.localeCompare(b.id),
     );
     for (const p of items) {
+      rendered += 1;
       host.append(
         card(p, {
           onApprove: async (item, btn) => {
@@ -196,8 +198,15 @@ export function mountProposalsPanel(host, opts = {}) {
     }
   }
 
+  // refresh 후 카드 개수를 알 수 있도록 host 에 dataset 을 남긴다.
+  async function refreshAndCount() {
+    await refresh();
+    return host.querySelectorAll('.ap-card').length;
+  }
+
   return {
     refresh,
+    refreshAndCount,
     setVideoId(id) {
       videoId = id;
       return refresh();

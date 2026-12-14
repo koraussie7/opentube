@@ -1,0 +1,124 @@
+/* ═══════════════════════════════════════════════════════════════════
+ * tokens.css — OpenTube design tokens v2 "Cinema" (2026-12-14)
+ *
+ * 벤치마크: Raycast(다크 크롬) · Linear(정밀·저채도) · Superhuman(프리미엄 다크)
+ * 근거 3원칙 (premium dark UI):
+ *   1) 순중립 금지 — 모든 중립에 브랜드 색조 2~3%. #0b0b0f 같은 무채색 검정은 쓰지 않는다.
+ *   2) 그림자는 "빛의 부재" — 순흑 alpha 대신 보라 편향 저채도 + 0 0 0 1px 루미넌스 보더.
+ *   3) 텍스트도 색조 — 흰색(#fff) 대신 살짝 따뜻한 오프화이트.
+ *
+ * 팔레트: 바이올렛-인디고 축(hue 262) 위의 어둠 + 앰버 액센트.
+ *   · 어둠은 차갑게(#0C0B12 계열), 액센트는 따뜻하게(앰버 #F2A65A)
+ *     → 보색 대비로 액센트가 "떠 보이는" 프리미엄 효과.
+ *   · SoulSync 그린(#1DB954)은 폐기 — 보급형 SaaS 인상.
+ * ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── 브랜드 축 (hue 262 = 바이올렛) ────────────────────────────── */
+  --hue: 262;
+  --accent-h: 30; /* 앰버 */
+
+  /* ── 배경 사다리: 어두운 순 (모두 색조 포함) ──────────────────── */
+  --bg-void:   hsl(262 22% 4%);    /* 페이지 바탕 — 가장 깊은 곳 */
+  --bg-base:   hsl(262 18% 6%);    /* 콘텐츠 바탕 */
+  --bg-surface:hsl(262 15% 9%);    /* 카드/패널 */
+  --bg-raised: hsl(262 14% 12%);   /* 올라온 표면(호버) */
+  --bg-inset:  hsl(262 20% 7%);    /* 눌린 영역(워크스페이스) */
+
+  /* 액센트 글로우용 저채도 표면 — 카드 배지, 선택 상태 */
+  --brand-subtle: hsl(262 40% 16%);
+  --brand-subtle-hi: hsl(262 45% 22%);
+
+  /* ── 보더: 루미넌스 보더 (0 0 0 1px 대신 밝은 헤어라인) ────────── */
+  --line-faint: hsl(262 24% 15% / 0.6);
+  --line:       hsl(262 22% 19%);
+  --line-strong:hsl(262 20% 27%);
+  --line-light: hsl(262 30% 40%);
+
+  /* ── 텍스트: 오프화이트, 따뜻한 축 ────────────────────────────── */
+  --text-1: hsl(40 20% 96%);     /* 제목 — 순백 대신 살짝 크림 */
+  --text-2: hsl(40 8% 74%);      /* 본문 */
+  --text-3: hsl(262 12% 56%);    /* 보조/메타 */
+  --text-4: hsl(262 10% 38%);    /* 비활성 */
+
+  /* ── 액센트: 앰버(따뜻함) × 인디고(차가움) 보색 ────────────────── */
+  --accent-h-rgb: 242, 166, 90;
+  --accent:      hsl(30 84% 65%);      /* #F2A65A — 주 동작 */
+  --accent-hi:   hsl(32 92% 72%);
+  --on-accent:   hsl(262 40% 8%);      /* 앰버 위 잉크 */
+  --accent-glow: hsl(30 84% 65% / 0.32);
+
+  /* 보조 시그널 */
+  --violet:      hsl(262 70% 68%);
+  --violet-soft: hsl(262 50% 24%);
+  --success:     hsl(152 52% 56%);
+  --warning:     hsl(42 90% 62%);
+  --danger:      hsl(354 72% 62%);
+  --info:        hsl(200 78% 60%);
+
+  /* ── 그림자: 빛의 부재를 색으로 ───────────────────────────────── */
+  --shadow-1: 0 0 0 1px hsl(262 30% 30% / 0.10), 0 1px 2px hsl(262 40% 4% / 0.5);
+  --shadow-2: 0 0 0 1px hsl(262 30% 34% / 0.12), 0 4px 14px -4px hsl(262 45% 3% / 0.7);
+  --shadow-3: 0 0 0 1px hsl(262 32% 38% / 0.14), 0 18px 48px -18px hsl(262 50% 2% / 0.85);
+  --glow-accent: 0 0 0 1px hsl(30 84% 65% / 0.22), 0 6px 28px -10px hsl(30 84% 65% / 0.4);
+
+  /* ── 형태: 4단 반지름 ──────────────────────────────────────────── */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* ── 모션: 스프링 곡선 ────────────────────────────────────────── */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* ── 타이포 ───────────────────────────────────────────────────── */
+  --font-sans: 'Inter var', 'Inter', -apple-system, BlinkMacSystemFont,
+    'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --tracking-tight: -0.022em;
+  --tracking-wide: 0.08em;
+
+  /* ══ 기존 시트가 읽는 별칭 (호환) ═══════════════════════════════ */
+  --bg-primary: var(--bg-void);
+  --bg: var(--bg-void);
+  --bg-2: var(--bg-raised);
+  --bg-secondary: var(--bg-surface);
+  --fg: var(--text-1);
+  --fg-2: var(--text-2);
+  --muted: var(--text-3);
+  --surface-1: hsl(262 20% 100% / 0.03);
+  --surface-2: hsl(262 20% 100% / 0.055);
+  --surface-3: hsl(262 20% 100% / 0.09);
+  --accent-rgb: var(--accent-h-rgb);
+  --accent-light: var(--accent-hi);
+  --radius: var(--r-md);
+  --radius-sm: var(--r-xs);
+  --radius-control: var(--r-sm);
+  --radius-card: var(--r-md);
+  --radius-sheet: var(--r-lg);
+  --radius-pill: 999px;
+  --dur-fast: var(--dur-1);
+  --dur-base: var(--dur-2);
+  --dur-slow: var(--dur-3);
+  --ease-standard: var(--ease-out);
+
+  /* 구 테마 이름 */
+  --velvet: var(--bg-void);
+  --curtain: var(--bg-surface);
+  --curtain-edge: var(--line);
+  --limelight: var(--text-1);
+  --dust: var(--text-3);
+  --houselight: var(--accent);
+  --ember: var(--danger);
+  --signal: var(--success);
+
+  color-scheme: dark;
+}
