@@ -78,6 +78,10 @@ export async function recommendPlaying(channels, opts = {}) {
 
   const byId = new Map(candidates.map((c) => [c.id, c]));
   const alive = probes.filter((p) => p.ok);
+  // 라이브만 추천: ENDLIST(녹화물) 또는 세그먼트 200개 이상(24시간 VOD형)은 방송이 아니다.
+  const isLive = (p) => p.segments > 0 && p.segments < 200 && !p.hasEndlist;
+  const liveAlive = alive.filter(isLive);
+  const dropped = alive.filter((p) => !isLive(p));
 
   // 그룹 다양성: 같은 그룹에서 최대 3개까지. 부족하면 2번째 패스에서 채운다.
   const picked = [];
@@ -95,12 +99,12 @@ export async function recommendPlaying(channels, opts = {}) {
     if (picked.length >= Math.min(limit, 6)) break;
     if (byId.get(p.id)?.country === 'KR') push(p);
   }
-  for (const p of alive) {
+  for (const p of liveAlive) {
     if (picked.length >= limit) break;
     push(p);
   }
   if (picked.length < limit) {
-    for (const p of alive) {
+    for (const p of liveAlive) {
       if (picked.length >= limit) break;
       if (!picked.includes(p)) picked.push(p);
     }
@@ -133,6 +137,8 @@ export async function recommendPlaying(channels, opts = {}) {
     probed: probes.length,
     alive: alive.length,
     dead: probes.length - alive.length,
+    liveAlive: liveAlive.length,
+    vodExcluded: dropped.length,
     elapsedMs,
     // 실패 사유 분포 — 운영자가 어떤 이유로 죽는지 볼 수 있게.
     reasons: probes.reduce((acc, p) => {
