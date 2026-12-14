@@ -443,10 +443,21 @@ export function mount(root = document) {
         ? `라이브 확인 · 세그먼트 ${ch.probe.segments}개 · ${ch.probe.elapsedMs}ms`
         : '프록시 경유 재생';
     }
+    // 방송 채널은 HLS 파생물/해시가 없다. 남은 "sha256:..." 는 이 채널과 무관하므로 지운다.
     const cid = document.querySelector('#verify-content-id');
-    if (cid) cid.textContent = ch.tvgId ? ch.tvgId : '—';
+    if (cid) {
+      cid.textContent = ch.tvgId || '—';
+      cid.dataset.kind = 'tvg';
+    }
     const cnt = document.querySelector('#verify-count');
     if (cnt) cnt.textContent = String(ch.probe?.segments ?? 0);
+    const dl = document.querySelector('#verify-dl');
+    if (dl) {
+      // 원본 다운로드는 방송에 없다 → 프록시 재생 링크로 바꾼다.
+      dl.textContent = '프록시로 재생';
+      dl.href = `/api/iptv/play/${encodeURIComponent(ch.id)}`;
+      dl.target = '_blank';
+    }
     const vp = document.querySelector('#verify-panel');
     if (vp) vp.hidden = false;
     markLiveTime();
