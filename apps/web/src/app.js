@@ -602,6 +602,22 @@ export function mount(root = document) {
         cidEl.textContent = m.manifest.content_id;
         $('#verify-count').textContent = String(m.manifest.derived?.length ?? 0);
       }
+      // LocalPeer 브리지: BLAKE3 주소가 있을 때만 외부 앱 링크를 만든다(빈 링크 금지).
+      const blake3 = m.manifest?.content_blake3;
+      const rowEl = $('#localpeer-row');
+      const ddEl = $('#localpeer-dd');
+      const linkEl = $('#localpeer-link');
+      if (rowEl && ddEl && linkEl) {
+        const has = typeof blake3 === 'string' && blake3.length > 0;
+        rowEl.hidden = !has;
+        ddEl.hidden = !has;
+        if (has) {
+          linkEl.href = `localpeer://watch/${encodeURIComponent(blake3)}`;
+          linkEl.textContent = `LocalPeer로 열기 (${blake3.slice(0, 10)}…)`;
+        } else {
+          linkEl.removeAttribute('href');
+        }
+      }
     }
   })();
 

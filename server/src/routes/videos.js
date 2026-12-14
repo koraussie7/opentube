@@ -114,6 +114,8 @@ export function videosRouter(db) {
     const row = repo.get(req.params.id);
     if (!row) return res.status(404).json({ error: 'not_found' });
     const manifest = buildManifest(row);
+    // LocalPeer 브리지: BLAKE3 주소가 있을 때만 클라이언트가 localpeer:// 링크를 만든다.
+    manifest.content_blake3 = row.content_blake3 ?? null;
     const segs = repo.segments(row.id);
     if (segs.length) manifest.derived = segs.map((s) => ({ path: s.path, kind: s.kind, bytes: s.bytes, sha256: s.sha256 }));
     res.json(manifest);
@@ -189,6 +191,9 @@ export function publicVideo(v) {
     createdAt: v.created_at,
     poster: v.poster_path ? `/api/videos/${v.id}/poster` : null,
     hls: v.derived_prefix ? `/media/${v.id}/index.m3u8` : null,
+    // LocalPeer 교차 참조 (docs/PLAN-LOCALPEER-BRIDGE.md §2).
+    // 0004 이후 행에만 존재 — 없으면 undefined 가 아니라 null 로 내보낸다.
+    content_blake3: v.content_blake3 ?? null,
   };
 }
 
