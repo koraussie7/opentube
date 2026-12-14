@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="/iptv-panel.css" />
     <link rel="stylesheet" href="/recommended-panel.css" />
     <link rel="stylesheet" href="/host-panel.css" />
+    <link rel="stylesheet" href="/nowplaying-panel.css" />
   </head>
 <body>
 <div id="app">
@@ -72,17 +73,19 @@
         <p class="live-hint">방송 없음이면 송출이 시작되지 않은 것입니다(빈 화면으로 넘어가지 않습니다).</p>
       </section>
 
+      <section id="chapters-panel" class="chapters-panel">
+        <h2 class="h2" data-i18n="watch.chapters">Chapters</h2>
+        <ol id="chapters" class="chapters"></ol>
+      </section>
+      <section id="np-panel" class="np-panel-host">
+        <div id="np-mount"></div>
+      </section>
       <section id="verify-panel" class="verify-panel" hidden>
         <h2 class="h2">검증 (매니페스트)</h2>
         <dl class="verify-grid">
           <dt>content_id</dt><dd><code id="verify-content-id">—</code></dd>
           <dt>파생물</dt><dd><span id="verify-count">0</span> 개 · <a href="#" id="verify-dl">원본 다운로드</a></dd>
         </dl>
-      </section>
-
-      <section id="chapters-panel" class="chapters-panel">
-        <h2 class="h2" data-i18n="watch.chapters">Chapters</h2>
-        <ol id="chapters" class="chapters"></ol>
       </section>
     </section>
 
@@ -98,7 +101,6 @@
         <h2 class="h2">무료 IPTV <span class="iptv-kr">KR · 한국</span></h2>
         <div id="iptv-host" class="iptv-host"></div>
       </section>
-
       <section id="proposals-panel" class="proposals-panel" hidden>
         <h2 class="h2">에이전트 제안 <span id="proposals-count" class="h2-count"></span></h2>
         <div id="proposals-host" class="ap-list"></div>

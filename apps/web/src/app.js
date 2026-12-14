@@ -24,6 +24,7 @@ import { mountProposalsPanel } from './proposals-panel.js';
 import { mountIptvPanel } from './iptv-panel.js';
 import { mountRecommendedPanel } from './recommended-panel.js';
 import { mountHostPanel } from './host-panel.js';
+import { mountNowPlaying } from './nowplaying-panel.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -433,6 +434,36 @@ export function mount(root = document) {
     if (poster) poster.hidden = true;
     const nowCh = document.querySelector('.now-chapter');
     if (nowCh) nowCh.textContent = ch.group ?? '';
+    markLiveTime();
+    [300, 1200, 3000, 6000].forEach((ms) => setTimeout(markLiveTime, ms));
+  }
+
+  // ① IPTV/라이브는 duration 이 Infinity — "0:00 / 0:06" 같은 오표기를 LIVE 로 바꾼다.
+  function markLiveTime() {
+    const time = document.querySelector('.time');
+    const v = document.querySelector('#video');
+    if (!time) return;
+    // HLS 라이브는 duration 이 Infinity/NaN 이다. 그 외에는 실제 길이를 다시 계산한다.
+    const d = v?.duration;
+    const isLive = !v || !Number.isFinite(d) || d === 0;
+    if (isLive) {
+      time.textContent = '● LIVE';
+      time.dataset.live = 'true';
+    } else {
+      const cur = v.currentTime || 0;
+      const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      time.textContent = `${fmt(cur)} / ${fmt(d)}`;
+      time.dataset.live = 'false';
+    }
+  }
+  // 영상 로드/진행에 맞춰 계속 갱신 — 한 번 찍고 끝나던 문제 해결.
+  {
+    const v = document.querySelector('#video');
+    if (v) {
+      ['loadedmetadata', 'durationchange', 'play', 'timeupdate'].forEach((ev) =>
+        v.addEventListener(ev, markLiveTime, { passive: true }),
+      );
+    }
   }
 
   // 플레이어 상단 스크림 — 소스에 그려진 디버그 라벨 대비를 눌러 준다.
@@ -447,6 +478,12 @@ export function mount(root = document) {
 
   // 메인 아바타 호스트 — 추천을 말로 전달하고, 클릭/음성으로 재생.
   const hostPanelEl = $('#host-panel');
+  const npHost = $('#np-mount');
+  const np = npHost ? mountNowPlaying(npHost, { onNext: () => hpNext?.() }) : null;
+  function hpNext() {
+    const btn = document.querySelector('.host-next');
+    if (btn && !btn.disabled) btn.click();
+  }
   let playIptvChannel = null;
   if (hostPanelEl) {
     const hp = mountHostPanel($('#host-mount'), {
@@ -456,7 +493,10 @@ export function mount(root = document) {
         hp.say();
       },
       // 첫 화면: 추천 1순위를 음소거 미리보기로 올린다(플레이스홀더 대신 실제 방송).
-      onPreview: (ch) => playIptvChannelFallback(ch, { unmuteFirst: false, preview: true }),
+      onPreview: (ch) => {
+        playIptvChannelFallback(ch, { unmuteFirst: false, preview: true });
+        np?.set({ channel: ch, probe: ch.probe, stats: hp.state.stats, total: hp.state.total });
+      },
     });
     hp.refresh().catch(() => {});
   }

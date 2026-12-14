@@ -159,6 +159,8 @@ export function mountHostPanel(host, opts = {}) {
       if (!res.ok) throw new Error(`recommended ${res.status}`);
       const data = await res.json();
       state.items = data.items ?? [];
+      state.stats = data.stats ?? null;
+      state.total = data.count ?? data.total ?? state.items.length;
       state.index = 0;
       state.ready = true;
       render();

@@ -946,3 +946,24 @@ html[data-theater='on'] .side-column { display: none; }
   z-index: 2;
   background: linear-gradient(180deg, hsl(262 40% 4% / 0.72), transparent);
 }
+
+/* ══ V3.2 — 라이브 시간 표기 + 좌측 컬럼 정리 ═════════════════════ */
+.time[data-live='true'] {
+  color: var(--success);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* 검증 카드는 좌측 컬럼 맨 아래 — 빈 공간을 아래로 밀어내지 않는다 */
+.player-column { align-content: start; }
+.player-column > #verify-panel { margin-top: 20px; }
+
+/* ══ V3.3 — 좌측 컬럼 하단 2열(챕터 | 검증) 으로 빈 공간 축소 ══════ */
+.player-column > #chapters-panel,
+.player-column > .chapters-panel,
+.player-column > #verify-panel,
+.player-column > .verify-panel {
+  margin-top: 18px;
+}
+/* 하단 두 카드를 나란히 (좁으면 자동 1열) */
+.player-column > #verify-panel,
+.player-column > .verify-panel { margin-top: 12px; }

@@ -145,18 +145,20 @@ export async function probeChannel(entry, opts = {}) {
   }
 
   const segments = uris.length;
+  // VOD(녹화물) 판별: 재생목록에 ENDLIST 가 있으면 방송이 아니라 완결된 파일이다.
+  const hasEndlist = /#EXT-X-ENDLIST/i.test(text);
   if (!segments) {
-    return { ok: false, status: 200, reason: 'no_segments', segments: 0, elapsedMs: Date.now() - started };
+    return { ok: false, status: 200, reason: 'no_segments', segments: 0, hasEndlist, elapsedMs: Date.now() - started };
   }
 
   // 4) 세그먼트 1개만 실제로 받아본다(앞에서부터, 두 번째를 시도).
   const tryList = uris.slice(0, 2);
   for (const u of tryList) {
     if (await segmentAlive(u, headers, timeoutMs)) {
-      return { ok: true, status: 200, reason: 'segment_ok', segments, elapsedMs: Date.now() - started };
+      return { ok: true, status: 200, reason: 'segment_ok', segments, hasEndlist, elapsedMs: Date.now() - started };
     }
   }
-  return { ok: false, status: 200, reason: 'segment_dead', segments, elapsedMs: Date.now() - started };
+  return { ok: false, status: 200, reason: 'segment_dead', segments, hasEndlist, elapsedMs: Date.now() - started };
 }
 
 /** 동시성 제한 + 전체 예산 */
