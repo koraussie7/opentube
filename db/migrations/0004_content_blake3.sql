@@ -10,3 +10,5 @@ ALTER TABLE videos ADD COLUMN content_blake3 TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_videos_blake3
   ON videos(content_blake3) WHERE content_blake3 IS NOT NULL;
+
+-- 재실행 시 scripts/migrate.js 가 duplicate column name 을 감지해 skip 한다.
