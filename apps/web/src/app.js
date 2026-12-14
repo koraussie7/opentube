@@ -433,7 +433,22 @@ export function mount(root = document) {
     const poster = document.querySelector('#poster');
     if (poster) poster.hidden = true;
     const nowCh = document.querySelector('.now-chapter');
-    if (nowCh) nowCh.textContent = ch.group ?? '';
+    if (nowCh) nowCh.textContent = ch.group && ch.group !== 'General' ? ch.group : (ch.country === 'KR' ? '한국 방송' : '해외 방송');
+    // 검증 카드를 방송 맥락으로 전환 — 출처와 판정 근거를 숨기지 않는다.
+    const srcEl = document.querySelector('#verify-source');
+    if (srcEl) srcEl.textContent = `iptv-org · ${ch.country === 'KR' ? 'Korea' : ch.country || '해외'}`;
+    const basisEl = document.querySelector('#verify-basis');
+    if (basisEl) {
+      basisEl.textContent = ch.probe
+        ? `라이브 확인 · 세그먼트 ${ch.probe.segments}개 · ${ch.probe.elapsedMs}ms`
+        : '프록시 경유 재생';
+    }
+    const cid = document.querySelector('#verify-content-id');
+    if (cid) cid.textContent = ch.tvgId ? ch.tvgId : '—';
+    const cnt = document.querySelector('#verify-count');
+    if (cnt) cnt.textContent = String(ch.probe?.segments ?? 0);
+    const vp = document.querySelector('#verify-panel');
+    if (vp) vp.hidden = false;
     markLiveTime();
     [300, 1200, 3000, 6000].forEach((ms) => setTimeout(markLiveTime, ms));
   }

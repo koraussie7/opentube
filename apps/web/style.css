@@ -967,3 +967,47 @@ html[data-theater='on'] .side-column { display: none; }
 /* 하단 두 카드를 나란히 (좁으면 자동 1열) */
 .player-column > #verify-panel,
 .player-column > .verify-panel { margin-top: 12px; }
+
+/* ══ V3.4 — 좌측 하단: 지금방송 + 검증을 2열, 남는 여백에 안내 ═════ */
+.player-column { row-gap: 0; }
+
+/* 지금 방송 중 / 검증을 한 줄에 (넓을 때만) */
+@media (min-width: 1181px) {
+  .player-column > #np-panel { margin-top: 18px; }
+}
+
+/* 빈 공간을 메우는 안내 타일 — 숨기지 않고 "지금 할 수 있는 것"을 보여준다 */
+.pc-hint {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--line-faint);
+  box-shadow: var(--shadow-2);
+}
+.pc-hint h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+.pc-hint ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pc-hint li { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.pc-hint li b { color: var(--text-1); font-weight: 620; }
+.pc-hint kbd {
+  flex: none;
+  min-width: 22px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  color: var(--text-3);
+}
