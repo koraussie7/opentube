@@ -425,6 +425,13 @@ export function mount(root = document) {
       dl.href = `/api/iptv/play/${encodeURIComponent(ch.id)}`;
       dl.target = '_blank';
     }
+    // 방송 채널에는 BLAKE3 주소가 없다 → 이전 영상의 LocalPeer 행을 남기지 않는다.
+    const lpRow = document.querySelector('#localpeer-row');
+    const lpDd = document.querySelector('#localpeer-dd');
+    const lpLink = document.querySelector('#localpeer-link');
+    if (lpRow) lpRow.hidden = true;
+    if (lpDd) lpDd.hidden = true;
+    if (lpLink) lpLink.removeAttribute('href');
     const vp = document.querySelector('#verify-panel');
     if (vp) vp.hidden = false;
     np?.set({ channel: ch, probe: ch.probe, stats: hp?.state.stats, total: hp?.state.total });
@@ -552,16 +559,18 @@ export function mount(root = document) {
         $('#verify-count').textContent = String(m.manifest.derived?.length ?? 0);
       }
       // LocalPeer 브리지: BLAKE3 주소가 있을 때만 외부 앱 링크를 만든다(빈 링크 금지).
+      // 서버(routes/p2p.js)와 같은 규칙: `localpeer://watch/<hex>` — 접두사 없음·인코딩 없음.
       const blake3 = m.manifest?.content_blake3;
       const rowEl = $('#localpeer-row');
       const ddEl = $('#localpeer-dd');
       const linkEl = $('#localpeer-link');
       if (rowEl && ddEl && linkEl) {
-        const has = typeof blake3 === 'string' && blake3.length > 0;
+        const hex = typeof blake3 === 'string' ? blake3.replace(/^blake3:/i, '') : '';
+        const has = /^[0-9a-f]{64}$/i.test(hex);
         rowEl.hidden = !has;
         ddEl.hidden = !has;
         if (has) {
-          linkEl.href = `localpeer://watch/${encodeURIComponent(blake3)}`;
+          linkEl.href = `localpeer://watch/${hex}`;
           linkEl.textContent = `LocalPeer로 열기 (${blake3.slice(0, 10)}…)`;
         } else {
           linkEl.removeAttribute('href');
