@@ -10,27 +10,7 @@
  *  · 로고가 깨지면 이름 이니셜로 대체(빈 <img> 를 남기지 않는다).
  *  · 재생 실패는 채널 카드에 표시하고, 다음 채널을 시도하지 않는다(사용자 의도 존중).
  */
-/**
- * hls.js 는 **UMD 전역 빌드**(vendor/hls.min.js)다 — ESM import 가 아니라
- * <script> 로 로드되어 window.Hls 에 붙는다. 없으면 지연 주입한다.
- * (index.html 에서 defer 로 미리 로드하지만, 없을 때도 패널이 죽지 않게 방어.)
- */
-function getHls() {
-  return window.Hls ?? null;
-}
-
-async function ensureHls() {
-  if (window.Hls) return window.Hls;
-  await new Promise((resolve) => {
-    const s = document.createElement('script');
-    s.src = '/vendor/hls.min.js';
-    s.async = true;
-    s.onload = resolve;
-    s.onerror = resolve;
-    document.head.append(s);
-  });
-  return window.Hls ?? null;
-}
+import { attachStream } from './media-owner.js';
 
 export const KR_FLAG = 'KR';  // 이모지 국기는 폰트 없으면 □ 로 보여서 텍스트 칩으로.
 export const PINNED_GROUP = 'Korea';
@@ -94,12 +74,15 @@ function renderTabs(host, groups, active, onPick) {
 /**
  * IPTV 브라우저를 마운트한다. 플레이어가 주어지면 채널 선택 시 그 플레이어로 재생.
  * @param {HTMLElement} host
- * @param {{fetch?:Function, load?:Function, video?:HTMLVideoElement,
+ * @param {{fetch?:Function, video?:HTMLVideoElement,
+ *          attach?:(ch:any, callbacks:object)=>{active:boolean, stop:()=>void}, onStop?:Function,
  *          initialGroup?:string, limit?:number}} opts
  */
 export function mountIptvPanel(host, opts = {}) {
   const doFetch = opts.fetch ?? ((u, i) => fetch(u, i));
-  const player = opts.video ? { video: opts.video, load: opts.load } : null;
+  const attach = opts.attach ?? (opts.video ? (ch, cb) => attachStream(
+    opts.video, `/api/iptv/play/${encodeURIComponent(ch.id)}`, { owner: 'user', autoplay: true, ...cb },
+  ) : null);
   const limit = opts.limit ?? 100;
 
   const state = {
@@ -107,7 +90,7 @@ export function mountIptvPanel(host, opts = {}) {
     active: opts.initialGroup ?? PINNED_GROUP,
     channels: [],
     playingId: null,
-    hls: null,
+    session: null,
     error: null,
   };
 
@@ -138,43 +121,40 @@ export function mountIptvPanel(host, opts = {}) {
   }
 
   function stopPlayback() {
-    if (state.hls) {
-      state.hls.destroy();
-      state.hls = null;
-    }
+    state.session?.stop();
+    state.session = null;
     state.playingId = null;
   }
 
-  async function play(channel, card) {
-    if (!player) return;
-    const wasPlaying = state.playingId === channel.id;
-    stopPlayback();
-    listEl.querySelectorAll('.iptv-card[data-playing]').forEach((n) => n.removeAttribute('data-playing'));
-    if (wasPlaying) return;
-    state.playingId = channel.id;
-    card?.setAttribute('data-playing', 'true');
+  function play(channel, card) {
+    if (!attach) return;
+    // 같은 카드를 다시 누르면 정지. 그 사이 다른 패널이 화면을 가져갔으면 새로 재생한다.
+    if (state.playingId === channel.id && state.session?.active) {
+      stopPlayback();
+      opts.onStop?.();
+      statusEl.textContent = `${channel.name} 정지`;
+      return;
+    }
+    card?.classList.remove('is-error');
+    state.error = null;
     // 한국/프록시 필요 여부와 무관하게 프록시 경유(HTTP 혼합 콘텐츠 차단 회피).
-    const src = `/api/iptv/play/${encodeURIComponent(channel.id)}`;
-    const Hls = await ensureHls();
-    if (Hls && typeof Hls.isSupported === 'function' && Hls.isSupported()) {
-      if (state.hls) state.hls.destroy();
-      state.hls = new Hls({ lowLatencyMode: true });
-      state.hls.on(Hls.Events.ERROR, (_e, data) => {
-        if (!data.fatal) return;
+    state.session = attach(channel, {
+      onStarted: () => { statusEl.textContent = `${channel.name} 재생 중`; },
+      onFail: () => {
         state.error = `재생 실패: ${channel.name}`;
         card?.classList.add('is-error');
+        card?.removeAttribute('data-playing');
         statusEl.textContent = state.error;
-      });
-      state.hls.loadSource(src);
-      state.hls.attachMedia(player.video);
-    } else if (player.video) {
-      player.video.src = src;
-      player.video.play?.().catch(() => {});
-    } else {
-      player.load?.({ src });
-    }
-    state.error = null;
-    statusEl.textContent = `${channel.name} 재생 중`;
+      },
+      onReplaced: () => {
+        card?.removeAttribute('data-playing');
+        statusEl.textContent = '';
+      },
+    });
+    // 이전 카드의 onReplaced 가 안내를 지우므로 표시는 붙인 뒤에 한다.
+    state.playingId = channel.id;
+    card?.setAttribute('data-playing', 'true');
+    statusEl.textContent = `${channel.name} 연결 중…`;
   }
 
   function renderChannels() {

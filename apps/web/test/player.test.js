@@ -82,6 +82,50 @@ test('load: 0/NaN duration 은 기존 값을 덮어쓰지 않는다', () => {
   assert.equal(p.state.duration, 10);
 });
 
+test('syncTime 은 받아 적기만 한다 — 길이로 자르지 않고 이동으로 세지 않는다', () => {
+  // 회귀: 카탈로그의 6초 길이가 남은 채 라이브를 틀면 6초로 되감겨 멈췄다.
+  const p = createPlayer({ duration: 6, src: '/v.mp4' });
+  p.syncTime(75);
+  assert.equal(p.state.time, 75);
+  assert.equal(p.state.seeks, 0);
+  p.seekTo(3);
+  assert.deepEqual([p.state.time, p.state.seeks], [3, 1]);
+});
+
+test('라이브: 이전 길이를 물려받지 않고, 되감기·이동을 무시한다', () => {
+  const p = createPlayer({ duration: 6, src: '/v.mp4' });
+  p.load({ src: '/live', live: true, duration: 6 });
+  assert.deepEqual([p.state.live, p.state.duration], [true, 0]);
+  p.syncTime(40);
+  p.seekDelta(-10);
+  p.seekTo(0);
+  p.frame(-1);
+  p.setDuration(75);
+  assert.deepEqual([p.state.time, p.state.seeks, p.state.duration], [40, 0, 0]);
+});
+
+test('setLive(false): 재생목록이 녹화본이면 길이와 이동이 다시 된다', () => {
+  const p = createPlayer({ src: '/x' });
+  p.load({ src: '/x', live: true });
+  p.setLive(false);
+  p.setDuration(75);
+  p.seekTo(30);
+  assert.deepEqual([p.state.duration, p.state.time, p.state.seeks], [75, 30, 1]);
+});
+
+test('syncPlaying: 실제 재생 상태를 따르고, 소스가 없으면 무시한다', () => {
+  const p = createPlayer({ src: '/x' });
+  p.syncPlaying(false);
+  assert.equal(p.state.play, 'idle', '재생 전의 정지 신호는 무시');
+  p.syncPlaying(true);
+  assert.equal(p.state.play, 'playing');
+  p.syncPlaying(false);
+  assert.equal(p.state.play, 'paused');
+  p.load({ src: null });
+  p.syncPlaying(true);
+  assert.equal(p.state.play, 'unavailable');
+});
+
 test('subscribe 는 즉시 1회 호출되고 이후 변경마다 호출된다', () => {
   const p = createPlayer({ duration: 10, src: '/v.mp4' });
   let calls = 0;

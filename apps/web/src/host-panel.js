@@ -20,7 +20,7 @@ function initials(name) {
 
 /**
  * @param {HTMLElement} host
- * @param {{fetch?:Function, onPlay:Function, limit?:number}} opts
+ * @param {{fetch?:Function, onPlay:Function, onPreview?:(items:Array)=>void, limit?:number}} opts
  */
 export function mountHostPanel(host, opts = {}) {
   const doFetch = opts.fetch ?? ((u, i) => fetch(u, i));
@@ -170,12 +170,25 @@ export function mountHostPanel(host, opts = {}) {
         // 데모 플레이스홀더 대신 **실제 방송**을 플레이어에 올린다(음소거 미리보기).
         // 자동재생 정책 때문에 소리는 내지 않는다 — 볼 사람이 [보기]로 켠다.
         state.items.forEach((c) => { c.preview = true; });
-        opts.onPreview?.(state.items[0]);
+        opts.onPreview?.(state.items);
       }
     } catch (e) {
       bubbleText.textContent = `추천을 불러오지 못했어요: ${e?.message ?? e}`;
     }
   }
 
-  return { refresh, say, destroy: () => tts.stop(), state };
+  /** 미리보기가 다음 채널로 넘어갔을 때 소개도 맞춘다. 사용자가 이미 다른 채널로 넘겼으면 그대로 둔다. */
+  function follow(from, to) {
+    const i = state.items.indexOf(to);
+    if (i < 0 || current() !== from) return;
+    state.index = i;
+    render();
+  }
+
+  /** 말풍선 안내를 바꾼다(음성 없음). */
+  function announce(text) {
+    bubbleText.textContent = text;
+  }
+
+  return { refresh, say, follow, announce, destroy: () => tts.stop(), state };
 }

@@ -9,6 +9,8 @@
  *  · 재생 실패는 즉시 카드에 표시하고 목록에서 제거하지 않는다(거짓 성공 금지).
  *  · 추론 없음 — 규칙 기반 판정 결과만 보여준다.
  */
+import { attachStream } from './media-owner.js';
+
 function clock(ms) {
   const s = Math.round(Number(ms) / 1000);
   return s < 1 ? '<1s' : `${s}s`;
@@ -27,11 +29,15 @@ function initials(name) {
 
 /**
  * @param {HTMLElement} host
- * @param {{fetch?:Function, video?:HTMLVideoElement, limit?:number, onPlay?:Function}} opts
+ * @param {{fetch?:Function, video?:HTMLVideoElement, limit?:number,
+ *          attach?:(ch:any, callbacks:object)=>{stop:()=>void}}} opts
  */
 export function mountRecommendedPanel(host, opts = {}) {
   const doFetch = opts.fetch ?? ((u, i) => fetch(u, i));
-  const video = opts.video ?? null;
+  const attach = opts.attach ?? ((ch, cb) => attachStream(
+    opts.video, `/api/iptv/play/${encodeURIComponent(ch.id)}`, { owner: 'user', autoplay: true, ...cb },
+  ));
+  let session = null;
   const limit = opts.limit ?? 12;
 
   const head = document.createElement('div');
@@ -152,34 +158,24 @@ export function mountRecommendedPanel(host, opts = {}) {
     list.append(card);
   }
 
-  async function play(ch, card) {
-    list.querySelectorAll('.rec-card[data-playing]').forEach((n) => n.removeAttribute('data-playing'));
-    card.dataset.playing = 'true';
-    note.textContent = `${ch.name} 재생 중…`;
-    if (opts.onPlay) return opts.onPlay(ch);
-
-    const src = `/api/iptv/play/${encodeURIComponent(ch.id)}`;
-    const Hls = window.Hls;
-    if (video && Hls && Hls.isSupported()) {
-      if (window.__recHls) window.__recHls.destroy();
-      const h = new Hls({ lowLatencyMode: true });
-      window.__recHls = h;
-      h.on(Hls.Events.ERROR, (_e, d) => {
-        if (!d.fatal) return;
+  function play(ch, card) {
+    card.classList.remove('is-error');
+    session = attach(ch, {
+      onStarted: () => { note.textContent = `${ch.name} 재생 중`; },
+      onFail: () => {
         card.classList.add('is-error');
         card.removeAttribute('data-playing');
         note.textContent = `재생 실패: ${ch.name} — 다음 채널을 선택하세요.`;
-      });
-      h.loadSource(src);
-      h.attachMedia(video);
-      video.muted = true;
-      video.play().catch(() => {});
-      note.textContent = `${ch.name} 재생 중`;
-    } else if (video) {
-      video.src = src;
-      video.play().catch(() => {});
-    }
+      },
+      onReplaced: () => {
+        card.removeAttribute('data-playing');
+        note.textContent = '';
+      },
+    });
+    // 같은 카드를 다시 누르면 위에서 onReplaced 가 먼저 불린다 → 표시는 붙인 뒤에 한다.
+    card.dataset.playing = 'true';
+    note.textContent = `${ch.name} 연결 중…`;
   }
 
-  return { refresh, destroy() { if (window.__recHls) window.__recHls.destroy(); } };
+  return { refresh, destroy() { session?.stop(); } };
 }
