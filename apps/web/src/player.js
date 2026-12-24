@@ -26,6 +26,10 @@ export function createPlayer({ duration = 0, src = null } = {}) {
     captions: false,
     autoplay: false,
     pip: false,
+    /** 라이브 방송: 길이·되감기가 없다. */
+    live: false,
+    /** 사용자가 위치를 옮길 때마다 1씩 는다. DOM 은 이 값이 바뀔 때만 currentTime 을 맞춘다. */
+    seeks: 0,
     /** 마지막으로 무시된 이유(디버그용) */
     note: src ? null : 'no_source',
   };
@@ -35,6 +39,14 @@ export function createPlayer({ duration = 0, src = null } = {}) {
     for (const fn of listeners) fn({ ...state });
   };
   const clamp = (t) => Math.min(Math.max(t, 0), state.duration || Infinity);
+  /** 사용자가 옮긴 위치. 라이브는 움직이지 않는다. */
+  const seek = (t) => {
+    if (state.live) return state.time;
+    state.time = clamp(t);
+    state.seeks += 1;
+    emit();
+    return state.time;
+  };
 
   return {
     get state() {
@@ -61,23 +73,47 @@ export function createPlayer({ duration = 0, src = null } = {}) {
 
     /** 초 단위 이동. */
     seekDelta(delta) {
-      state.time = clamp(state.time + delta);
-      emit();
-      return state.time;
+      return seek(state.time + delta);
     },
 
     /** 절대 위치. */
     seekTo(t) {
-      state.time = clamp(t);
-      emit();
-      return state.time;
+      return seek(t);
     },
 
     /** 프레임 이동(±1). */
     frame(delta) {
-      state.time = clamp(state.time + delta * FRAME_STEP);
+      return seek(state.time + delta * FRAME_STEP);
+    },
+
+    /**
+     * 실제 미디어의 현재 위치를 받아 적는다. **이동이 아니다** — 길이로 자르지도 않는다.
+     * (예전에는 seekTo 로 받아 적어, 잘못된 6초 길이로 라이브가 되감겼다.)
+     */
+    syncTime(t) {
+      if (!Number.isFinite(t) || t < 0) return state.time;
+      state.time = t;
       emit();
       return state.time;
+    },
+
+    /** 실제 미디어의 재생/정지를 받아 적는다. */
+    syncPlaying(on) {
+      const next = on ? 'playing' : 'paused';
+      if (state.play === 'unavailable' || state.play === next) return state.play;
+      if (!on && state.play === 'idle') return state.play;
+      state.play = next;
+      emit();
+      return state.play;
+    },
+
+    /** 재생목록을 읽고 나서 라이브 여부를 확정한다. */
+    setLive(on) {
+      if (state.live === Boolean(on)) return state.live;
+      state.live = Boolean(on);
+      if (state.live) state.duration = 0;
+      emit();
+      return state.live;
     },
 
     toggleTheater() {
@@ -109,13 +145,16 @@ export function createPlayer({ duration = 0, src = null } = {}) {
     /**
      * 카탈로그 교체(실데이터 도착). src 가 생기면 `unavailable` 에서 벗어난다.
      * src 가 없으면 **다시 unavailable 로 되돌린다**(가짜 재생 방지).
-     * @param {{src?:string|null, duration?:number}} next
+     * 라이브(`live: true`)는 이전 영상의 길이를 물려받지 않는다.
+     * @param {{src?:string|null, duration?:number, live?:boolean}} next
      */
     load(next = {}) {
       const src = next.src ?? null;
       state.play = src ? 'idle' : 'unavailable';
       state.note = src ? null : 'no_source';
-      if (typeof next.duration === 'number' && Number.isFinite(next.duration) && next.duration > 0) {
+      state.live = Boolean(src && next.live);
+      if (state.live) state.duration = 0;
+      else if (typeof next.duration === 'number' && Number.isFinite(next.duration) && next.duration > 0) {
         state.duration = next.duration;
       }
       state.time = 0;
@@ -125,7 +164,7 @@ export function createPlayer({ duration = 0, src = null } = {}) {
 
     /** 실제 미디어에서 읽은 duration 을 반영한다(재생 상태는 건드리지 않는다). */
     setDuration(d) {
-      if (typeof d !== 'number' || !Number.isFinite(d) || d <= 0) return state.duration;
+      if (state.live || typeof d !== 'number' || !Number.isFinite(d) || d <= 0) return state.duration;
       state.duration = d;
       if (state.time > d) state.time = d;
       emit();

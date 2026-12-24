@@ -48,6 +48,13 @@ export function migrate(db, dir = join(root, 'db', 'migrations')) {
       db.exec('COMMIT');
     } catch (e) {
       db.exec('ROLLBACK');
+      // 이미 손으로 적용된 DB(예: 운영 중 ALTER TABLE 수동 실행)에서도 기동이 죽지 않게 한다.
+      // "이미 존재" 류 오류는 이 마이그레이션이 적용된 것으로 기록하고 계속한다.
+      if (/duplicate column name|already exists/i.test(e.message)) {
+        db.prepare('INSERT OR IGNORE INTO _migrations (name) VALUES (?)').run(file);
+        done.push(`${file} (already applied)`);
+        continue;
+      }
       throw new Error(`migration ${file} failed: ${e.message}`);
     }
     done.push(file);

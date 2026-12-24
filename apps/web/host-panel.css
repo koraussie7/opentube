@@ -1,0 +1,186 @@
+/* host-panel.css — 메인 아바타 호스트. tokens.css 만 사용. */
+.host {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+/* 초상 — 밝은 원형 마스크 + 앰버 림라이트 */
+.host-portrait {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(from 200deg, hsl(30 84% 65%), hsl(262 60% 52%), hsl(30 84% 65%));
+  box-shadow: 0 12px 36px -14px hsl(30 84% 65% / 0.6);
+  transition: transform var(--dur-3) var(--ease-spring);
+}
+.host-portrait img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: var(--bg-raised);
+}
+.host[data-speaking='true'] .host-portrait {
+  transform: scale(1.045);
+  box-shadow: 0 16px 46px -12px hsl(30 84% 65% / 0.85);
+}
+
+/* 말할 때 파형 (초상 아래 겹쳐 표시) */
+.host-wave {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  padding: 0 8px 4px;
+  border-radius: var(--r-pill);
+  background: hsl(262 28% 8% / 0.92);
+  border: 1px solid var(--line);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.host[data-speaking='true'] .host-wave { opacity: 1; }
+.host-wave span {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: host-bar 720ms var(--ease-in-out) infinite;
+  animation-delay: calc(var(--i) * 90ms);
+  animation-play-state: paused;
+}
+.host[data-speaking='true'] .host-wave span { animation-play-state: running; }
+@keyframes host-bar {
+  0%, 100% { height: 4px; opacity: 0.55; }
+  50% { height: 13px; opacity: 1; }
+}
+
+/* 말풍선 */
+.host-bubble {
+  position: relative;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+}
+.host-bubble::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--bg-raised);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+}
+.host-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* 주 동작 */
+.host-actions { display: flex; gap: 8px; width: 100%; }
+.host-play, .host-next {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: filter var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.host-play {
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  color: var(--on-accent);
+  box-shadow: 0 1px 0 hsl(40 100% 90% / 0.4) inset, 0 6px 18px -8px hsl(30 84% 65% / 0.8);
+}
+.host-play:hover:not(:disabled) { filter: brightness(1.07); }
+.host-next {
+  flex: 0 0 auto;
+  background: transparent;
+  color: var(--text-3);
+  border-color: var(--line-strong);
+}
+.host-next:hover:not(:disabled) { color: var(--text-1); border-color: var(--line-light); }
+.host-play:disabled, .host-next:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 보조 동작 */
+.host-foot { display: flex; gap: 6px; width: 100%; }
+.host-speak, .host-mic {
+  flex: 1;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.host-speak:hover:not(:disabled), .host-mic:hover:not(:disabled) { color: var(--accent); border-color: hsl(30 84% 65% / 0.45); }
+.host-speak:disabled, .host-mic:disabled { opacity: 0.35; cursor: not-allowed; }
+.host-mic[data-listening='true'] {
+  color: var(--danger);
+  border-color: hsl(354 72% 62% / 0.5);
+  animation: host-listen 1.2s var(--ease-in-out) infinite;
+}
+@keyframes host-listen { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+/* V2.8 — 레이아웃: 초상 왼쪽 + 말풍선 오른쪽 (세로로 길어지던 문제 해결) */
+.host {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-areas:
+    "portrait bubble"
+    "actions  actions"
+    "foot     foot";
+  gap: 10px 12px;
+  justify-items: stretch;
+  align-items: start;
+}
+.host-portrait { grid-area: portrait; width: 76px; height: 76px; }
+.host-bubble { grid-area: bubble; align-self: stretch; display: grid; align-content: center; }
+.host-bubble::before {
+  top: 50%;
+  left: -5px;
+  transform: translateY(-50%) rotate(45deg);
+  border-left: 1px solid var(--line);
+  border-top: none;
+  border-right: none;
+  border-bottom: 1px solid var(--line);
+}
+.host-text { text-align: left; font-size: 12px; }
+.host-actions, .host-foot { grid-column: 1 / -1; }
+.host-wave { bottom: -2px; height: 15px; padding: 0 6px 3px; }
+.host-wave span { width: 2.5px; }
+
+/* KR 칩 (이모지 대체) */
+.iptv-tab[data-group='Korea']::before { content: 'KR'; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; opacity: 0.75; margin-right: 5px; }
+.rec-card[data-kr='true'] .rec-tag { color: var(--accent); font-weight: 800; font-size: 9px; letter-spacing: 0.08em; }
+.iptv-kr { font-weight: 800; letter-spacing: 0.04em; }
+
+/* 헤더 로고와 제목 정렬 보정 */
+.host-panel { padding: 16px 18px; }

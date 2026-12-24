@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { openDb, migrate, DB_PATH } from '../../scripts/migrate.js';
 import { videosRouter } from './routes/videos.js';
+import { proposalsRouter } from './routes/proposals.js';
+import { iptvRouter } from './routes/iptv.js';
+import { modelsRouter } from './routes/models.js';
 import { MEDIA_ROOT } from './media.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -38,6 +41,10 @@ app.get('/api/health', (_req, res) => {
 
 // T2: 업로드·HLS·매니페스트·원본 다운로드
 app.use(videosRouter(db));
+app.use(proposalsRouter(db));
+app.use(iptvRouter());
+// 로컬 LLM: OpenLive(/api/models) 로의 얇은 프록시. 토큰은 서버가 주입한다.
+app.use(modelsRouter());
 
 // T1 에서 채운다. 지금은 501 로 "없다"를 명시한다(빈 200 금지).
 app.get('/api/live', (_req, res) => {

@@ -1,0 +1,81 @@
+/* nowplaying-panel.css — 좌측 하단 채널 요약 타일 (빈 공간 메우기) */
+.np-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--line-faint);
+  box-shadow: var(--shadow-2);
+}
+.np-head { display: flex; align-items: center; gap: 10px; }
+.np-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+.np-live {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  color: var(--success);
+  background: hsl(152 52% 56% / 0.12);
+  border: 1px solid hsl(152 52% 56% / 0.3);
+}
+.np-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 640;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+.np-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px 10px;
+  margin: 0;
+}
+.np-cell { display: grid; gap: 2px; min-width: 0; }
+.np-k {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+.np-v {
+  font-size: 12.5px;
+  font-weight: 570;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.np-v.is-kr { color: var(--accent); font-weight: 700; }
+.np-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.np-btn {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 630;
+  padding: 7px 13px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-3);
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.np-btn:hover { color: var(--text-1); border-color: var(--line-light); }
+.np-btn.np-primary {
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  color: var(--on-accent);
+  border-color: transparent;
+  box-shadow: 0 1px 0 hsl(40 100% 90% / 0.35) inset, 0 5px 16px -8px hsl(30 84% 65% / 0.75);
+}
+.np-btn.np-primary:hover { filter: brightness(1.06); }

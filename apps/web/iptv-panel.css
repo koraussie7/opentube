@@ -1,0 +1,164 @@
+/* iptv-panel.css — 무료 IPTV(한국 우선) 그리드. tokens.css 만 사용. */
+.iptv-panel { }
+.iptv-kr {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: hsl(30 84% 65% / 0.14);
+  color: var(--accent);
+  text-transform: none;
+}
+.iptv-host { display: grid; gap: 12px; }
+
+/* 그룹 탭 — 가로 스크롤, Korea 고정 */
+.iptv-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.iptv-tabs::-webkit-scrollbar { display: none; }
+.iptv-tab {
+  flex: none;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-1) var(--ease-out),
+    background var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+.iptv-tab:hover { color: var(--text-1); border-color: var(--line-strong); }
+.iptv-tab[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.iptv-tab[data-group='Korea'] { font-weight: 700; }
+
+.iptv-status {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 채널 그리드 — 2열 (사이드 컬럼 폭 400px 기준) */
+.iptv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.iptv-grid::-webkit-scrollbar { width: 6px; }
+.iptv-grid::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--r-pill); }
+
+.iptv-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+.iptv-card:hover { background: var(--surface-2); border-color: var(--line-faint); }
+.iptv-card[data-playing='true'] {
+  background: hsl(30 84% 65% / 0.12);
+  border-color: hsl(30 84% 65% / 0.4);
+}
+.iptv-card.is-error { border-color: hsl(354 72% 62% / 0.5); }
+.iptv-card.is-error .iptv-name { color: var(--danger); }
+
+.iptv-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-xs);
+  background: hsl(262 22% 16%);
+  border: 1px solid var(--line-faint);
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+}
+.iptv-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+.iptv-card-body { display: grid; gap: 1px; min-width: 0; }
+.iptv-name {
+  font-size: 12px;
+  font-weight: 570;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iptv-meta {
+  font-size: 10px;
+  color: var(--text-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iptv-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+/* 라이브 점 표시 */
+.iptv-card[data-playing='true'] .iptv-name::before {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--danger);
+  margin-right: 5px;
+  vertical-align: 1px;
+  animation: iptv-pulse 1.6s var(--ease-in-out) infinite;
+}
+@keyframes iptv-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+@media (max-width: 1180px) {
+  .iptv-grid { max-height: 300px; }
+}
+
+/* V3.0 — 사이드 폭에서 이름이 잘리지 않게 1열 + 2줄 허용 */
+.iptv-grid { grid-template-columns: 1fr; max-height: 320px; }
+.iptv-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+.iptv-card { padding: 7px 9px; }
+.iptv-tab-more { opacity: 0.55; cursor: default; }
+
+/* V3.1 — 탭을 잘리지 않게 wrap (가로 스크롤 폐기) */
+.iptv-tabs { flex-wrap: wrap; overflow: visible; gap: 5px; }
+.iptv-tab { padding: 5px 10px; font-size: 10.5px; }
+/* Undefined 는 iptv-org 데이터 결손 — 숨긴다 */
+.iptv-tab[data-group='Undefined'] { display: none; }

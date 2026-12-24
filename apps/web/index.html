@@ -5,15 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>OpenTube — Watch</title>
 <!-- PWA · 링크 미리보기 (T3 M3-5) -->
-<meta name="theme-color" content="#0f0f10" />
+<meta name="theme-color" content="#0A0810" />
 <meta name="description" content="OpenTube — 로컬 우선 비디오 플랫폼" />
 <meta property="og:title" content="OpenTube" />
 <meta property="og:type" content="video.other" />
 <meta property="og:image" content="/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
 <link rel="manifest" href="/manifest.webmanifest" />
-<link rel="stylesheet" href="/style.css" />
-</head>
+<link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/proposals-panel.css" />
+    <link rel="stylesheet" href="/iptv-panel.css" />
+    <link rel="stylesheet" href="/recommended-panel.css" />
+    <link rel="stylesheet" href="/host-panel.css" />
+    <link rel="stylesheet" href="/nowplaying-panel.css" />
+  </head>
 <body>
 <div id="app">
   <header class="topbar">
@@ -64,26 +73,62 @@
         <p class="live-hint">방송 없음이면 송출이 시작되지 않은 것입니다(빈 화면으로 넘어가지 않습니다).</p>
       </section>
 
+      <section id="chapters-panel" class="chapters-panel">
+        <h2 class="h2" data-i18n="watch.chapters">Chapters</h2>
+        <ol id="chapters" class="chapters"></ol>
+      </section>
+      <section id="np-panel" class="np-panel-host">
+        <div id="np-mount"></div>
+      </section>
       <section id="verify-panel" class="verify-panel" hidden>
         <h2 class="h2">검증 (매니페스트)</h2>
         <dl class="verify-grid">
           <dt>content_id</dt><dd><code id="verify-content-id">—</code></dd>
           <dt>파생물</dt><dd><span id="verify-count">0</span> 개 · <a href="#" id="verify-dl">원본 다운로드</a></dd>
+          <dt>출처</dt><dd id="verify-source">—</dd>
+          <dt id="localpeer-row" hidden>P2P</dt>
+          <dd id="localpeer-dd" hidden><a id="localpeer-link" rel="nofollow noopener">LocalPeer로 열기</a></dd>
+          <dt>근거</dt><dd id="verify-basis">—</dd>
         </dl>
       </section>
+        <section class="pc-hint">
+          <h3>키보드로 보기</h3>
+          <ul>
+            <li><kbd>J</kbd><kbd>L</kbd><span><b>10초</b> 이동 — 방송에서는 지연되므로 왼쪽 화면 기준입니다.</span></li>
+            <li><kbd>K</kbd><span><b>재생/정지</b></span></li>
+            <li><kbd>T</kbd><span><b>극장 모드</b> — 사이드 컬럼을 숨기고 영상에 집중합니다.</span></li>
+            <li><kbd>F</kbd><span><b>전체화면</b></span></li>
+          </ul>
+        </section>
 
-      <section id="chapters-panel" class="chapters-panel">
-        <h2 class="h2" data-i18n="watch.chapters">Chapters</h2>
-        <ol id="chapters" class="chapters"></ol>
-      </section>
     </section>
 
     <aside class="side-column">
-      <h2 class="h2" data-i18n="watch.upnext">Up next</h2>
-      <ol id="upnext-list" class="upnext"></ol>
+
+      <section id="host-panel" class="host-panel">
+        <div id="host-mount"></div>
+      </section>
+      <section id="rec-panel" class="rec-panel">
+        <div id="rec-host" class="rec-host"></div>
+      </section>
+      <section id="iptv-panel" class="iptv-panel">
+        <h2 class="h2">무료 IPTV <span class="iptv-kr">KR · 한국</span></h2>
+        <div id="iptv-host" class="iptv-host"></div>
+      </section>
+      <section id="proposals-panel" class="proposals-panel" hidden>
+        <h2 class="h2">에이전트 제안 <span id="proposals-count" class="h2-count"></span></h2>
+        <div id="proposals-host" class="ap-list"></div>
+      </section>
+
+      <section class="upnext-panel">
+        <h2 class="h2" data-i18n="watch.upnext">Up next</h2>
+        <ol id="upnext-list" class="upnext"></ol>
+      </section>
+
     </aside>
   </main>
 </div>
-<script type="module" src="/app.js"></script>
+<script src="/vendor/hls.min.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

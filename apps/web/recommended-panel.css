@@ -1,0 +1,156 @@
+/* recommended-panel.css — "지금 바로 볼 수 있는 채널" (에이전트 추천) */
+.rec-panel { }
+.rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.rec-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-1);
+  letter-spacing: -0.01em;
+}
+.rec-meta {
+  font-size: 10.5px;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.rec-refresh {
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.rec-refresh:hover { color: var(--accent); border-color: hsl(30 84% 65% / 0.45); }
+
+.rec-note {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+
+.rec-list { display: grid; gap: 4px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.rec-list::-webkit-scrollbar { width: 5px; }
+.rec-list::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--r-pill); }
+
+.rec-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.rec-card:hover { background: var(--surface-2); border-color: var(--line-faint); }
+.rec-card[data-kr='true'] { border-left: 2px solid var(--accent); }
+.rec-card[data-playing='true'] {
+  background: hsl(30 84% 65% / 0.12);
+  border-color: hsl(30 84% 65% / 0.42);
+}
+.rec-card.is-error { border-color: hsl(354 72% 62% / 0.5); }
+
+.rec-logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-xs);
+  background: hsl(262 22% 15%);
+  border: 1px solid var(--line-faint);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-3);
+  overflow: hidden;
+}
+.rec-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+.rec-body { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.rec-name {
+  font-size: 12px;
+  font-weight: 570;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rec-why {
+  font-size: 9.5px;
+  color: var(--text-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.rec-tag {
+  flex: none;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-4);
+  letter-spacing: 0.06em;
+}
+.rec-card[data-kr='true'] .rec-tag { font-size: 11px; }
+.rec-card[data-playing='true'] .rec-name::before {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--danger);
+  margin-right: 5px;
+  vertical-align: 1px;
+  animation: rec-pulse 1.6s var(--ease-in-out) infinite;
+}
+@keyframes rec-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+.rec-empty {
+  margin: 0;
+  padding: 18px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+/* V2.7 — 접힘 상태 + 리스트 정렬 */
+.rec-list { display: flex; flex-direction: column; gap: 4px; }
+.rec-list[data-expanded='false'] .rec-card:nth-child(n+7) { display: none; }
+.rec-list[data-expanded='true'] { max-height: 420px; overflow-y: auto; }
+
+.rec-more {
+  flex: none;
+  margin-top: 4px;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.rec-more:hover { color: var(--accent); border-color: hsl(30 84% 65% / 0.5); }
+
+/* V2.9 — 접힌 목록이 카드 중간에서 잘리지 않게(딱 6개 높이) */
+.rec-list[data-expanded='false'] { max-height: none; overflow: visible; }
+.rec-list[data-expanded='true'] { max-height: 420px; overflow-y: auto; }
+
+/* V3.1 — 접힘 6개가 정확히 다 보이게 */
+.rec-list[data-expanded='false'] .rec-card:nth-child(n+7) { display: none; }
+.rec-list[data-expanded='false'] .rec-more { display: flex; }
+.rec-list[data-expanded='true'] { max-height: 380px; overflow-y: auto; }
+.rec-list { max-height: none; overflow: visible; }
